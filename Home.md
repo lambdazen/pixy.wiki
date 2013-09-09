@@ -8,6 +8,7 @@ Pixy is an open-source contribution from [LambdaZen](http://lambdazen.com), the 
 
 - [Features](https://github.com/lambdazen/pixy/wiki#features)
 - [Getting Pixy](https://github.com/lambdazen/pixy/wiki#getting-pixy)
+- [Pixy Tutorial](https://github.com/lambdazen/pixy/wiki/Pixy-Tutorial)
 
 ## Features
 
