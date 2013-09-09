@@ -18,7 +18,7 @@ Now you should be able to start gremlin.bat or gremlin.sh from gremlin-groovy-2.
 
 Once you start the Gremlin shell, you should see something like this:
 
-```
+```groovy
 C:\gremlin-groovy-2.4.0\bin>gremlin.bat
 
          \,,,/
@@ -29,7 +29,7 @@ gremlin>
 
 The first couple of commands will import classes from Pixy and Bitsy. 
 
-```
+```groovy
 gremlin> import com.lambdazen.bitsy.BitsyGraph;
 ...
 gremlin> import com.lambdazen.pixy.*;
@@ -38,14 +38,14 @@ gremlin> import com.lambdazen.pixy.*;
 
 Now, you can load the Bitsy database with the Kennedy family tree. 
 
-```
+```groovy
 gremlin> g = new BitsyGraph(java.nio.file.Paths.get('C:/temp/kennedy'))
 ==>bitsygraph[C:\temp\kennedy]
 ```
 
 That's it for the database. To set up Pixy, you run the following command:
 
-```
+```groovy
 gremlin> GremlinGroovyPipeline.class.metaClass.pixy { PixyTheory pt, String query, String... args -> pt.makePipe(query, args).pixyStep(delegate) }
 ==>null
 ```
@@ -54,11 +54,11 @@ The above code adds a new step called 'pixy' to the standard Gremlin pipeline. T
 
 At this point, we can start writing rules and queries. 
 
-## Hello father, hello son
+## Hello father, hello child
 
-You can start with the first PROLOG rule in Pixy which represents the father relationship. 
+You can start with the first PROLOG rule in Pixy which represents the father relationship. Note that we are following PROLOG syntax which means that all variables *must start with a capitalized letter* and all relations/predicates *must start with a lower-case letter*. Dashes are not supported in relation names.
 
-```
+```groovy
 gremlin> pt = new PixyTheory('''father(Child, Father) :- out(Child, 'father', Father).''')
 ```
 
@@ -68,7 +68,7 @@ A PixyTheory can contain any number of rules. These rules form the *domain model
 
 Now, we can run our first query to find out "Who is the father of JFK Sr?".
 
-```
+```groovy
 gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'father($, &)').name
 ==>Joseph Patrick Kennedy, Sr.
 ```
@@ -77,7 +77,7 @@ The first part of the gremlin expression g.V('name', '...') creates a pipe that 
 
 The queries in Pixy can work in reverse as well. To find out the children of JFK Sr, you can run the following query:
 
-```
+```groovy
 gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'father(&, $)').name
 ==>John Fitzgerald Kennedy, Jr.
 ==>Caroline Bouvier Kennedy
@@ -89,7 +89,7 @@ The only thing that changed is the input and the output. In this query we are sa
 
 You can look at the execution plan for each query using the toString() method on the pipe. Here's the execution plan for the first 'Hello father' query. 
 
-```
+```groovy
 gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'father($, &)').name.toString()
 ==>[GremlinStartPipe, GraphQueryPipe(has,vertex), IdentityPipe, 
     VertexQueryPipe(out,[father],vertex), PropertyPipe(name)]
@@ -99,7 +99,7 @@ As you can see the final pipeline is made up of the Gremlin and Pixy portions. T
 
 What about the 'Hello son' query? Its execution plan looks like this:
 
-```
+```groovy
 gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'father(&, $)').name.toString()
 ==>[GremlinStartPipe, GraphQueryPipe(has,vertex), IdentityPipe, 
     VertexQueryPipe(in,[father],vertex), PropertyPipe(name)]
@@ -111,7 +111,7 @@ As you can see, Pixy automatically converted the query to an 'in' step in Gremli
 
 The rules in the Pixy Theory, aka domain model, define the general relationships between various entities (vertices, edges, properties, labels, etc). A rich domain model makes it easy to write queries. In that spirit, we are going to extend the domain model with a few more simple one-step rules:
 
-```
+```groovy
 gremlin> pt = pt.extend(''' \
       mother(Child, Mother) :- out(Child, 'mother', Mother). \
       wife(Husband, Wife) :- out(Husband, 'wife', Wife). \
@@ -125,14 +125,14 @@ In the above case, we are adding 3 rules to the domain model 'pt' for mother, wi
 
 Now, we can ask "Who is Jacqueline Lee Bouvier's husband"
 
-```
+```groovy
 gremlin> g.V('name', 'Jacqueline Lee Bouvier').pixy(pt, 'husband($, &)').name
 ==>John Fitzgerald Kennedy, Sr.
 ```
 
 Now, you can check the execution plan for the above query. 
 
-```
+```groovy
 gremlin> g.V('name', 'Jacqueline Lee Bouvier').pixy(pt, 'husband($, &)').name.toString()
 ==>[GremlinStartPipe, GraphQueryPipe(has,vertex), IdentityPipe, 
    VertexQueryPipe(in,[wife],vertex), PropertyPipe(name)]
@@ -145,7 +145,7 @@ As you can see, the indirect definition of husband/2 based on wife/2 has not aff
 
 We can now define spouse/2 and parent/2 as follows:
 
-```
+```groovy
 gremlin> pt = pt.extend(''' \
       spouse(Spouse1, Spouse2) :- wife(Spouse1, Spouse2). \
       spouse(Spouse1, Spouse2) :- husband(Spouse1, Spouse2). \
@@ -158,7 +158,7 @@ Horn clauses model OR conditions using separate rules for each OR clause. This m
 
 Let's take this for a run: Who are JFK's parents?
 
-```
+```groovy
 gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'parent($, &)').name()
 ==>Joseph Patrick Kennedy, Sr.
 ==>Rose Elizabeth Fitzgerald
@@ -166,7 +166,7 @@ gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'parent($, &)').na
 
 How does that query look?
 
-```
+```groovy
 gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'parent($, &)').name()
 ==>[GremlinStartPipe, GraphQueryPipe(has,vertex), IdentityPipe, 
     PixySplitMergePipe([[IdentityPipe, AsPipe(__pixy_output_1,VertexQueryPipe(out,[father],vertex))],
@@ -176,3 +176,132 @@ gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'parent($, &)').na
 
 Not so easy. This is the first query involving custom pipes in Pixy. The PixySplitMergePipe is responsible for evaluating the pipes representing each Horn clauses with the same input. The CoalescePipe is responsible for extracting and emitting the outputs of each pipe to the output of the main pipe. In the above plan, the vertices matching JFK are fed into the two pipes corresponding to the lookup of the father and the mother. The output of these pipes are extracted and emitted by the CoalescePipe. 
 
+## Modeling AND conditions for grandparent
+
+Now, we can combine the above OR conditions with AND conditions by defining a grandparent rule.
+
+```groovy
+gremlin> pt = pt.extend('grandparent(Child, GrandParent) :- parent(Child, Father), parent(Father, GrandParent).')
+```
+
+Now, we can ask "Who are the grandparents of JFK Jr.?"
+
+```groovy
+gremlin> g.V('name', 'John Fitzgerald Kennedy, Jr.').pixy(pt, 'grandparent($, &)').name.order()
+==>Janet Lee Bouvier
+==>John Vernou Bouvier III
+==>Joseph Patrick Kennedy, Sr.
+==>Rose Elizabeth Fitzgerald
+```
+
+We are ordering the names to avoid confusion. As you can see, we have all the 4 grandparents of JFK Jr. Let's look at the execution plan:
+
+```groovy
+==>[GremlinStartPipe, GraphQueryPipe(has,vertex), IdentityPipe, 
+    PixySplitMergePipe([[IdentityPipe, AsPipe(__pixy_Father_5,VertexQueryPipe(out,[father],vertex))],
+       [IdentityPipe, AsPipe(__pixy_Father_11,VertexQueryPipe(out,[mother],vertex))]]), 
+       AsPipe(__pixy_Father_4,CoalescePipe(__pixy_Father_11,__pixy_Father_5)), 
+    PixySplitMergePipe([[IdentityPipe, AsPipe(__pixy_output_17,VertexQueryPipe(out,[father],vertex))], 
+       [IdentityPipe, CoalescePipe(__pixy_Father_4), AsPipe(__pixy_output_23,VertexQueryPipe(out,mother],vertex))]]), 
+    CoalescePipe(__pixy_output_23,__pixy_output_17), PropertyPipe(name)]
+```
+
+Pixy doesn't care how long the expression gets -- it just grinds through. In many ways, the underlying engine (Pipes) is similar in that 4 objects vs. 40 objects makes no difference. The number of elements visited by these pipes is the crucial factor in efficiency. 
+
+For simplicity however, we will re-define the spouse and parent relationships use a simpler execution plan:
+
+```groovy
+gremlin> pt = pt.remove('spouse/2').extend('''spouse(Spouse1, Spouse2) :- both(Spouse1, 'wife', Spouse2).''')
+```
+
+The above statement removes the rule for spouse/2 and replaces it with a simpler rule that uses the both relationship, similar to the Gremlin step 'both'. 
+
+```groovy
+gremlin> pt = pt.remove('parent/2').extend('''parent(Child, Parent) :- out(Child, ['father', 'mother'], Parent).''')
+```
+
+The above statement passes a list of strings ['father', 'mother'] for the labels parameter which uses the appropriate list for the Gremlin in/out step. 
+
+With these changes, let's take a look at the execution plan for JFK Jr's grandparents:
+
+```groovy
+gremlin> g.V('name', 'John Fitzgerald Kennedy, Jr.').pixy(pt, 'grandparent($, &)').name.toString()
+==>[GremlinStartPipe, GraphQueryPipe(has,vertex), IdentityPipe, 
+    VertexQueryPipe(out,[father, mother],vertex), VertexQueryPipe(out,[father, mother],vertex), 
+    PropertyPipe(name)]
+```
+
+As you can see the Pixy portion of the pipeline is just two out steps involving lookups of father/mother edges. 
+
+Let's do a quick check on the new grandparent by finding out the grandchildren of "Rose Elizabeth Fitzgerald":
+
+```groovy
+gremlin> g.V('name', 'Rose Elizabeth Fitzgerald').pixy(pt, 'grandparent(&, $)').name.order()
+==>Anthony Paul Kennedy Shriver
+==>Caroline Bouvier Kennedy
+...
+==>William Kennedy Smith
+```
+
+The above query uses the same grandparent relation, but reverses the input and output. As you can see, the output includes the 16 grandchildren of Rose entered in the database, which doesn't include RFK's 11 children who are missing in the database. 
+
+## Hello son, hello daughter
+
+So far, we have only looked at edge relationships between vertices. We will now do some matches on the properties of vertices by defining son/2 and daughter/2 relationships. 
+
+```groovy
+pt = pt.extend('''daughter(Parent, Child) :- parent(Child, Parent), property(Child, 'sex', 'female'). \
+    son(Parent, Child) :- parent(Child, Parent), property(Child, 'sex', 'male').''');
+```
+
+The property/3 rule is a predefined rule that takes an element (vertex/edge) as the first parameter, looks up the key specified in the second parameter, and matches/loads it into the third parameter. In the above queries, the value of the property is directly matched against 'male' or 'female'. This process is called 'unification' in PROLOG speak. 
+
+Now, if we ask who are the sons of Teddy Kennedy:
+
+```groovy
+gremlin> g.V('name', 'Edward Moore Kennedy, Sr.').pixy(pt, 'son($, &)').name.order()
+==>Edward Moore Kennedy, Jr.
+==>Patrick Joseph Kennedy II
+```
+
+The reverse query is possible too -- to whom is Teddy Kennedy a son:
+
+```groovy
+gremlin> g.V('name', 'Edward Moore Kennedy, Sr.').pixy(pt, 'son($, &)').name.order()
+==>Joseph Patrick Kennedy, Sr.
+==>Rose Elizabeth Fitzgerald
+```
+
+You can see that both his parents are found in the output of the query. Now if we ask, "to whom is Teddy Kennedy a daughter", we get:
+
+```groovy
+gremlin> g.V('name', 'Edward Moore Kennedy, Sr.').pixy(pt, 'daughter(&, $)').name.order()
+```
+
+The answer is no one, because Teddy is a man. We can now take a look at the execution plan for the above query to see how it works:
+
+```groovy
+gremlin> g.V('name', 'Edward Moore Kennedy, Sr.').pixy(pt, 'daughter(&, $)').name.toString()
+==>[GremlinStartPipe, GraphQueryPipe(has,vertex), AsPipe(__pixy_input,IdentityPipe), 
+    AsPipe(__pixy_output,VertexQueryPipe(out,[father, mother],vertex)), 
+    CoalescePipe(__pixy_input), PropertyPipe(sex), FilterFunctionPipe, 
+    PixyEvalPipe($,'female',ifeq/2), CoalescePipe(__pixy_output), PropertyPipe(name)]
+```
+
+This Pixy part of this expression works by first marking the input as __pixy_input, then getting the parents and marking them as __pixy_output, loading the input again, looking up its property 'sex', filtering it against nulls, checking for equality 'female' (using a custom pipe called PixyEvalPipe), and finally emitting the output. 
+
+Pixy finds the first sequence of operations that works and uses it to create the expression. So sometimes the expression may be longer than required. You can get a better match by playing with the order of the clauses. In this case, moving the property() before the parent() will do the trick. For this level of tuning, you need to define one relation per direction (forward/reverse). 
+
+In the above definition, the path from parent to son has fewer steps. 
+
+```groovy
+gremlin> g.V('name', 'Edward Moore Kennedy, Sr.').pixy(pt, 'son($, &)').name.toString()
+==>[GremlinStartPipe, GraphQueryPipe(has,vertex), IdentityPipe, 
+    AsPipe(__pixy_output,VertexQueryPipe(in,[father, mother],vertex)), PropertyPipe(sex), 
+    FilterFunctionPipe, PixyEvalPipe($,'male',ifeq/2), CoalescePipe(__pixy_output), 
+    PropertyPipe(name)]
+```
+
+From a performance point of view, it is doubtful if the length of the expression will have any noticeable effect. 
+
+## Siblings
