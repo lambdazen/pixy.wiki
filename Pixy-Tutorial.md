@@ -302,6 +302,99 @@ gremlin> g.V('name', 'Edward Moore Kennedy, Sr.').pixy(pt, 'son($, &)').name.toS
     PropertyPipe(name)]
 ```
 
-From a performance point of view, it is doubtful if the length of the expression will have any noticeable effect. 
+As mentioned earlier, it is doubtful if the length of the expression will have any noticeable effect on performance. 
 
-## Siblings
+## Hello brother
+
+We will now add three new rules to the domain model:
+
+```groovy
+gremlin> pt = pt.extend(''' \
+      sibling(Person1, Person2) :- father(Person1, Parent), father(Person2, Parent), Person1 \\= Person2.  \
+      brother(Person1, Person2) :- sibling(Person1, Person2), property(Person2, 'sex', 'male'). \
+      sister(Person1, Person2) :- sibling(Person1, Person2), property(Person2, 'sex', 'female'). \
+    ''');
+```
+
+The first rule defines sibling as someone who shares a father, but isn't the same person. The operator \= is a PROLOG operator for not-equals. The next two rules refine sibling as brother and sister. 
+
+Now, let's ask who are JFK Sr's brothers:
+
+```groovy
+gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'brother($, &)').name.order()
+==>Edward Moore Kennedy, Sr.
+==>Joseph Patrick Kennedy, Jr.
+==>Robert Francis Kennedy, Sr.
+```
+
+We can further refine brother as youngerBrother, and find out JFK Sr's younger brothers:
+
+```groovy
+gremlin> pt = pt.extend('''youngerBrother(X, Y) :- brother(X, Y), property(X, 'born', BX), property(Y, 'born', BY), BY > BX.''')
+...
+gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'youngerBrother($, &)').name.order()
+==>Edward Moore Kennedy, Sr.
+==>Robert Francis Kennedy, Sr.
+```
+
+This query returns the vertices for the two younger brothers (Teddy and Bobby). Now, let's take a peek at the execution plan for this:
+
+```groovy
+gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'youngerBrother($,
+ &)').name.toString()
+==>[GremlinStartPipe, GraphQueryPipe(has,vertex), AsPipe(__pixy_input,IdentityPi
+pe), VertexQueryPipe(out,[father],vertex), AsPipe(__pixy_output,VertexQueryPipe(
+in,[father],vertex)), PixyEvalPipe($__pixy_input,$__pixy_output,\=/2), PixyEvalP
+ipe($,true,ifeq/2), CoalescePipe(__pixy_output), PropertyPipe(sex), FilterFuncti
+onPipe, PixyEvalPipe($,'male',ifeq/2), CoalescePipe(__pixy_input), PropertyPipe(
+born), AsPipe(__pixy_BX_4,FilterFunctionPipe), CoalescePipe(__pixy_output), Prop
+ertyPipe(born), AsPipe(__pixy_BY_5,FilterFunctionPipe), PixyEvalPipe($__pixy_BY_
+5,$__pixy_BX_4,>/2), PixyEvalPipe($,true,ifeq/2), CoalescePipe(__pixy_output), P
+ropertyPipe(name)]
+```
+
+I haven't bothered to indent the output like before, but you can get the gist of what's happening. 
+
+## Aunts, uncles, nieces and nephews
+
+Let's define them:
+
+```groovy
+gremlin> pt = pt.extend(''' \
+      aunt(Person, Aunt) :- parent(Person, Parent), sister(Parent, Aunt). \
+      uncle(Person, Aunt) :- parent(Person, Parent), brother(Parent, Aunt). \
+      niece(Person, Niece) :- sibling(Person, Sibling), daughter(Sibling, Niece). \
+      nephew(Person, Nephew) :- sibling(Person, Sibling), son(Sibling, Nephew). \
+    ''')
+```
+
+Once you understand PROLOG's syntax, these rules are very easy to write because they can use the logic built into other rules. For example, the definition of an aunt relies on the definition of sister, which relies on the definition of sibling. The semantics of these relationships are clear because of the domain model, which in this case is a model of blood relations. 
+
+To make it interesting, we will create a temporary PixyTheory with a relation deadNephew defined as:
+
+```groovy
+gremlin> ptTemp = pt.extend('''deadNephew(Person, Nephew) :- nephew(Person, Nephew), property(Nephew, 'died', _).''')
+```
+
+and find the dead nephews of Teddy Kennedy:
+
+```groovy
+gremlin> g.V('name', 'Edward Moore Kennedy, Sr.').pixy(ptTemp, 'deadNephew($, &)').name.order()
+==>John Fitzgerald Kennedy, Jr.
+```
+
+The answer is John Fitzgerald Kennedy, Jr. who lost his life in a plane crash. 
+
+## Nots, cuts and the living
+
+## Survivors
+
+## Loops and descendants
+
+## Survivors of descendants
+
+## Sending more than one input
+
+## Getting more than one output
+
+## Parameters
