@@ -6,8 +6,8 @@ Pixy is an open-source contribution from [LambdaZen](http://lambdazen.com), the 
 
 ## Table of contents
 
-- [Features][#features]
-- [Quick Start](https://github.com/lambdazen/pixy/wiki#quick-start)
+- [Features](https://github.com/lambdazen/pixy/wiki#features)
+- [Getting Pixy](https://github.com/lambdazen/pixy/wiki#getting-pixy)
 
 ## Features
 
@@ -39,7 +39,7 @@ The combination of Pixy and Gremlin offers the following advantages over Cypher:
 
 - Expressive power: Since the rules in Pixy are defined using Horn clauses, you can use any combination of AND, OR and NOT conditions. This is not currently possible with Cypher. 
 
-# Quick Start
+# Getting Pixy
 
 ## Embedding into a Maven project
 
