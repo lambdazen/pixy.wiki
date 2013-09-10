@@ -245,6 +245,52 @@ gremlin> g.V('name', 'Rose Elizabeth Fitzgerald').pixy(pt, 'grandparent(&, $)').
 
 The above query uses the same grandparent relation, but reverses the input and output. As you can see, the output includes the 16 grandchildren of Rose entered in the database, which doesn't include RFK's 11 children who are missing in the database. 
 
+## Selecting more than one output
+
+So far, we have only seen queries that product one output in '&'. With Pixy, it is possible to select multiple outputs using &<step>, where the step is a named step in Gremlin. 
+
+Here is an example of a grandparent/3 relationship that maps the child to the parent to the grandparent. 
+
+```groovy
+gremlin> pt = pt.extend('grandparent(Child, Parent, GrandParent) :- parent(Child, Parent), parent(Parent, GrandParent).')
+```
+
+You can use the same relation name, i.e., grandparent, because the arity is different from grandfather/2. 
+
+Now, let's run a query to find the grand parents of JFK Jr., but this time we also get the name of the father. 
+
+```groovy
+gremlin> g.V('name', 'John Fitzgerald Kennedy, Jr.').pixy(pt, 'grandparent($, &p, &gp)').select(['p', 'gp'], {it.name}, {it.name})
+==>[p:John Fitzgerald Kennedy, Sr., gp:Joseph Patrick Kennedy, Sr.]
+==>[p:John Fitzgerald Kennedy, Sr., gp:Rose Elizabeth Fitzgerald]
+==>[p:Jacqueline Lee Bouvier, gp:John Vernou Bouvier III]
+==>[p:Jacqueline Lee Bouvier, gp:Janet Lee Bouvier]
+```
+
+The query now reports both the parent and grandparent while looking up the grandparent of JFK Jr. The select and the closures provided to the select do the job of emitting rows with the named steps 'p' and 'gp'. 
+
+Now, we can run the same query this time using JFK Sr. as the Parent, and looking for matches for Child and GrandParent. Here's the query and its results:
+
+```groovy
+gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'grandparent(&gc, $, &gp)').select(['gc', 'gp'], {it.name}, {it.name})
+==>[gc:John Fitzgerald Kennedy, Jr., gp:Joseph Patrick Kennedy, Sr.]
+==>[gc:John Fitzgerald Kennedy, Jr., gp:Rose Elizabeth Fitzgerald]
+==>[gc:Caroline Bouvier Kennedy, gp:Joseph Patrick Kennedy, Sr.]
+==>[gc:Caroline Bouvier Kennedy, gp:Rose Elizabeth Fitzgerald]
+```
+
+This query finds all grandchildren/grandparent combinations that flow through JFK Sr. Here's the pipeline for this query
+
+```groovy
+gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'grandparent(&gc, $, &gp)').select(['gc', 'gp'], {it.name}, {it.name}).toString()
+==>[GremlinStartPipe, GraphQueryPipe(has,vertex), AsPipe(__pixy_input,IdentityPipe), 
+    AsPipe(gc,VertexQueryPipe(in,[father, mother],vertex)), 
+    CoalescePipe(__pixy_input), AsPipe(gp,VertexQueryPipe(out,[father, mother],vertex)), 
+    SelectPipe(gc,gp)]
+```
+
+The AsPipe step for gc and gp captures the values of the vertices for grandparent and grandchild. 
+
 ## Hello son, hello daughter
 
 So far, we have only looked at edge relationships between vertices. We will now do some matches on the properties of vertices by defining son/2 and daughter/2 relationships. 
