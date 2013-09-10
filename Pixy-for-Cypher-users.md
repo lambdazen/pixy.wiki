@@ -254,7 +254,7 @@ g.V('id', 1).filter({ (it.age < 30 && it.name.equals('Tobias')) || (!it.name.equ
 
 Since Gremlin is based on Groovy/Java, it can pretty much do any type of filtering on the nodes. Index lookups however should directly be coded in the E() and V() steps. 
 
-Note that the above query only picks up the node with ID 1. This is because Gremlin doesn't naturally support UNIONs. You can use something like this to work around this: [1, 3]._().scatter().transform({ g.V('id', it)}).scatter(). The previous Gremlin expression sends 1 and 3 in a pipe and transforms it to the vertices with ID 1 and 3. 
+Note that the above query only picks up the node with ID 1. This is because Gremlin doesn't naturally support UNIONs. You can use something like this to work around this: [1, 3]._().scatter().transform({ g.V('id', it)}).scatter(). The previous Gremlin expression sends 1 and 3 in a pipe and transforms it to the vertices with ID 1 and 3. The two scatter() steps convert lists to objects in the pipe. 
 
 It is generally not a good practice to address nodes by ID. Nodes should be accessed by their properties. For this reason, we will use the expression g.V(...) to represent the start of an expression that matches multiple nodes by their ID. 
 
