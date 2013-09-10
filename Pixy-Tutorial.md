@@ -650,8 +650,13 @@ gremlin> pt = pt.extend('''descendant(Person, Descendant) :- inLoop(Person, ['fa
 Now you can query the descendants of Hilda Shriver as follows:
 
 ```groovy
-gremlin> g.V('name', 'Hilda Shriver').pixy("descendant($, &)").name.order()
-???
+gremlin> g.V('name', 'Hilda Shriver').pixy(pt, 'descendant($, &)').name.order()
+==>Anthony Paul Kennedy Shriver
+==>Maria Owings Shriver
+==>Mark Kennedy Shriver
+==>Robert Sargent Shriver III
+==>Robert Sargent Shriver, Jr.
+==>Timothy Perry Shriver
 ```
 
 You can limit the minimum/maximum length of the path by passing a list of two numbers in the last parameter of the loop relationship. If you pass one number, that number acts as the maximum length of the path selected by the loop relationship. 
@@ -659,8 +664,9 @@ You can limit the minimum/maximum length of the path by passing a list of two nu
 ```groovy
 gremlin> pt = pt.extend(''' \
       motherOrGrandmother(Person, Mogm) :- outLoop(Person, 'mother', Mogm, 2). \
-      secondOrderRelative(Person, R) :- bothLoop(Person, R, [2, 2]), not(both(Person, R)), Person \\= R. \
+      secondOrderRelative(Person, R) :- bothLoop(Person, R, [2, 2]), not(both(Person, R)), Person \\\\= R. \
     ''');
+```
 
 The first rule establishes a maximum path length of two which limits the outLoop to mother and grandmother. The second rule traverses father/mother/wife relationships in either direction, but ensures that the person is not a first-order relative or self. 
 
