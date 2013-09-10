@@ -297,7 +297,7 @@ g.V('id', 1).as('a').pixy(pt, 'fof($, &)').groupCount(fofMap).sideEffect({total+
 
 The groupCount() step creates a map of available friend-of-friends and the number of paths to that person. The sideEffect() step does a dumb increment on each hit. 
 
-The grouping, ordering and counting steps are procedural by nature. These are better fits for Gremlin than Pixy. Furthermore, Gremlin's step abstraction lets you do any number of groupCounts, like say maintaining the number of friend_of_friends per friend in a map. 
+The grouping, ordering and counting steps are procedural by nature. These are better fits for Gremlin than Pixy. Furthermore, Gremlin's step abstraction lets you do any number of groupCounts, like say maintaining the number of friend_of_friends per friend in a map. This is possible in Cypher as well, but requires multiple queries. 
 
 ## Number of outgoing edges
 
