@@ -443,10 +443,10 @@ Once you understand PROLOG's syntax, these rules are very easy to write because 
 To make it interesting, we will create a temporary PixyTheory (ptTemp) with a relation deadNephew defined as:
 
 ```groovy
-gremlin> ptTemp = pt.extend('''deadNephew(Person, Nephew) :- nephew(Person, Nephew), property(Nephew, 'died', _).''')
+gremlin> ptTemp = pt.extend('''deadNephew(Person, Nephew) :- nephew(Person, Nephew), property(Nephew, 'died', Year).''')
 ```
 
-and find the dead nephews of Teddy Kennedy:
+Now, we can find the dead nephews of Teddy Kennedy:
 
 ```groovy
 gremlin> g.V('name', 'Edward Moore Kennedy, Sr.').pixy(ptTemp, 'deadNephew($, &)').name.order()
@@ -468,20 +468,24 @@ gremlin> pt = pt.extend(''' \
     ''')
 ```
 
-As you can see each rule requires two Horn clauses that are OR-ed. The pattern matching for brotherInLaw finds a path either through the spouse or through the sibling. The PROLOG-style of encoding OR-conditions is more natural than SQL-like languages that rely on UNIONs and OUTER JOINs. Furthermore, a rule such as brotherInLaw can use the rules in the existing theory which consists of spouse, brother, sibling and husband. For these reasons, a Pixy domain model is easier to maintain than SQL-style queries built from scratch, especially if the system needs to perform complex pattern matching and logical reasoning. 
+As you can see each rule requires two Horn clauses that are OR-ed. The pattern matching for brotherInLaw finds a path either through the spouse or through the sibling. The PROLOG-style of encoding OR-conditions is more natural than SQL-like languages that rely on UNIONs and sub-queries. Furthermore, a rule such as brotherInLaw can use the rules in the existing theory which consists of spouse, brother, sibling and husband. For these reasons, a Pixy domain model is easier to maintain than SQL-style queries built from scratch, especially if the system needs to perform complex pattern matching and logical reasoning. 
 
-Although we only feed each query one vertex, it should be noted that any of earlier queries can be executed on any number of input vertices (aka starts). If you mark the input using an 'as' step, you can run a 'select' to pick the input and the output of each query. 
-
-For example, here is a query that shows all sisterInLaw relationships in the database. 
+Here is a query that shows all sisterInLaw relationships in the database. 
 
 ```groovy
 gremlin> g.V().as('person').pixy(pt, 'sisterInLaw($, &sil)').select(['person', 'sil'], {it.name}, {it.name})
-???
+...
+==>[person:Joseph Patrick Kennedy, Jr., sil:Ethel Skakel Kennedy]
+...
+==>[person:William John Robert Cavendish, sil:Jean Ann Kennedy]
+...
 ```
+
+There are 94 such relationships and I have selected two showing the different paths (brother's wife and spouse's sister). 
 
 ## Nots and the living
 
-Pixy supports not() relations on top of other relationship. We will now define some rules using nots:
+Pixy supports a pre-defined not/1 relation that can operate on other relations. We will now define some rules using nots:
 
 ```groovy
 gremlin> pt = pt.extend(''' \
@@ -490,7 +494,7 @@ gremlin> pt = pt.extend(''' \
      ''')
 ```
 
-The first rule says that a person is childless if no match for Child in parent(Child, Person) can be found. The second rule says that a person is living if there is no property called 'died'. Note that the variable name in the second rule is '_'. A variable named '_' (underscore) in PROLOG represents a variable whose value can be anything. Each '_' automatically maps to a different variable. 
+The first rule says that a person is childless if no match for Child in parent(Child, Person) can be found. The second rule says that a person is living if there is no property called 'died'. Note that the variable name in the second rule is '_'. A variable named '_' (underscore) in PROLOG represents a variable whose value can be anything. Each '_' automatically maps to a unique hidden variable. 
 
 We can now use a temporary rule-set with a new rule called 'childlessAunt' as follows:
 
@@ -502,7 +506,7 @@ gremlin> g.V('name', 'John Fitzgerald Kennedy, Jr.').pixy(ptTemp, 'clAunt($, &)'
 ==>Rose Marie Kennedy
 ```
 
-The pipe for the query looks like this:
+Kathleen has several children in real-life, but not in the database. The pipe for the query looks like this:
 
 ```groovy
 gremlin> g.V('name', 'John Fitzgerald Kennedy, Jr.').pixy(ptTemp, 'clAunt($, &)').name.toString()
@@ -542,11 +546,11 @@ This is a more readable version of the pipeline, but doesn't cover the Gremlin s
 
 ## Cuts
 
-We looked at cuts in the previous section. Cuts are PROLOG directives, represented using ! (exclamation mark). The semantics of cuts in Pixy are the same as the semantics of cuts in PROLOG. Cuts used to implement not(), but can also be used to improve performance of queries. Since this is an advanced topic, we will skip the discussion of cuts in this tutorial. 
+We looked at cuts in the previous section. Cuts are PROLOG directives, represented using ! (exclamation mark). The semantics of cuts in Pixy are the same as the semantics of cuts in PROLOG. Cuts are used to internally implement not(), but can also be used to improve performance of queries. Since this is an advanced topic, we will skip the discussion of cuts in this tutorial. 
 
 ## Survivors and parameters
 
-The power of the Kennedy family is only matched by the tragedies faced by some of its notable members. In this section, we will develop a query that looks for the survivors of person who lost his/her life. The definition of a survivor is someone who is a son/daughter or son-in-law/daughter-in-law, or grandchild who was living at the time of death. Although the definition seems complex, we can break it down into smaller PROLOG rules. 
+The power of the Kennedy family is only matched by the tragedies faced by some of its notable members. In this section, we will develop a query that looks for the survivors of person who lost his/her life. The definition of a survivor is someone who is a son/daughter or son-in-law/daughter-in-law, or grandchild who was living at the time of death. Although the definition seems complex, we can break it down into smaller Pixy rules. 
 
 ```groovy
 gremlin> pt = pt.extend(''' \
@@ -561,11 +565,18 @@ Here we define a relation livingAsOf/2 which takes a Person and a Year and check
 Let's test this query by finding out which Kennedys were living as of 1950. 
 
 ```groovy
-gremlin> g.V().as('p').pixy(pt, 'livingAsOf($, ?)', 1950).select(['p'], {it.name + ', born ' + it.born + (it.died ? ', died ' + it.died : '') }).order()
-???
+gremlin> g.V().as('p').pixy(pt, 'livingAsOf($, ?)', 1950) \
+        .select(['p'], {it.name + ', born ' + it.born + (it.died ? ', died ' + it.died : '') })
+...
+==>[p:Hilda Shriver, born 1883, died 1977]
+...
+==>[p:Arnold Schwarzenegger, born 1947]
+...
 ```
 
-In the above query, we are passing 1950 as a *parameter*. A Pixy query can have any number of question marks which can be replaced with string, numeric or boolean parameters. 
+This query outputs one row per person who was alive in 1950. You can see matches from both the clauses of livingAsOfSub/2 in Hilda Shriver and Arnold Schwarzenegger.
+
+Note that in the above query we are passing 1950 as a *parameter*. A Pixy query can have any number of question marks which can be replaced with string, numeric or boolean parameters. 
 
 With the help of livingAsOf/2, we can define survivor/2 as follows:
 
@@ -583,15 +594,48 @@ The survivor rule relies on a sub-rule called survivorSub which selects spouses,
 
 ```groovy
 gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'survivor($, &)').name.order()
-???
+==>Caroline Bouvier Kennedy
+==>Edwin Arthur Schlossberg
+==>Jacqueline Lee Bouvier
+==>John Fitzgerald Kennedy, Jr.
 ```
 
 The query path as you can imagine is a monster (syn. Gremlin, Pixy). 
 
 ```groovy
 gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'survivor($, &)').name.toString()
-???
+==>[GremlinStartPipe, GraphQueryPipe(has,vertex), AsPipe(__pixy_input,IdentityPi
+pe), PropertyPipe(died), AsPipe(__pixy_Year_4,FilterFunctionPipe), PixySplitMerg
+ePipe([[IdentityPipe, CoalescePipe(__pixy_input), AsPipe(__pixy_output_5,VertexQ
+ueryPipe(both,[wife],vertex))], [IdentityPipe, CoalescePipe(__pixy_input), AsPip
+e(__pixy_output_11,VertexQueryPipe(in,[father, mother],vertex))], [IdentityPipe,
+ CoalescePipe(__pixy_input), VertexQueryPipe(in,[father, mother],vertex), AsPipe
+(__pixy_output_17,VertexQueryPipe(both,[wife],vertex))], [IdentityPipe, Coalesce
+Pipe(__pixy_input), VertexQueryPipe(in,[father, mother],vertex), AsPipe(__pixy_o
+utput_27,VertexQueryPipe(in,[father, mother],vertex))]]), AsPipe(__pixy_output,C
+oalescePipe(__pixy_output_27,__pixy_output_17,__pixy_output_11,__pixy_output_5))
+, PropertyPipe(born), AsPipe(__pixy_Year1_46,FilterFunctionPipe), PixyEvalPipe($
+__pixy_Year1_46,$__pixy_Year_4,=</2), PixyEvalPipe($,true,ifeq/2), PixySplitMerg
+ePipe([[IdentityPipe, CoalescePipe(__pixy_output), PropertyPipe(died), AsPipe(__
+pixy_Year2_49,FilterFunctionPipe), PixyEvalPipe($__pixy_Year2_49,$__pixy_Year_4,
+>=/2), PixyEvalPipe($,true,ifeq/2)], [IdentityPipe, PixySplitMergePipe([[Identit
+yPipe, CoalescePipe(__pixy_output), PropertyPipe(died), AsPipe(__pixy___53,Filte
+rFunctionPipe), AsPipe(__pixy_cut__57,PixyCutPipe), FilterFunctionPipe], [Identi
+tyPipe]])]]), CoalescePipe(__pixy_output), PropertyPipe(name)]
 ```
+
+Now, we can ask another monster query: "In whose deaths was Maria Owings Shriver a survivor?"
+
+```groovy
+gremlin> g.V('name', 'Maria Owings Shriver').pixy(pt, 'survivor(&, $)').name.order()
+==>Eunice Mary Kennedy
+==>Hilda Shriver
+==>Joseph Patrick Kennedy, Sr.
+==>Robert Sargent Shriver, Jr.
+==>Rose Elizabeth Fitzgerald
+```
+
+As you can imagine, coming up with this query in pure-Gremin is head-scratching work. 
 
 ## Loops and descendants
 
