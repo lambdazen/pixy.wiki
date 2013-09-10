@@ -322,6 +322,7 @@ You can see that both his parents are found in the output of the query. Now if w
 
 ```groovy
 gremlin> g.V('name', 'Edward Moore Kennedy, Sr.').pixy(pt, 'daughter(&, $)').name.order()
+gremlin> 
 ```
 
 The answer is no one, because Teddy is a man. We can now take a look at the execution plan for the above query to see how it works:
@@ -333,6 +334,8 @@ gremlin> g.V('name', 'Edward Moore Kennedy, Sr.').pixy(pt, 'daughter(&, $)').nam
     CoalescePipe(__pixy_input), PropertyPipe(sex), FilterFunctionPipe, 
     PixyEvalPipe($,'female',ifeq/2), CoalescePipe(__pixy_output), PropertyPipe(name)]
 ```
+
+## Sequencing in Pixy
 
 This Pixy part of this expression works by first marking the input as __pixy_input, then getting the parents and marking them as __pixy_output, loading the input again, looking up its property 'sex', filtering it against nulls, checking for equality 'female' (using a custom pipe called PixyEvalPipe), and finally emitting the output. 
 
@@ -400,6 +403,19 @@ ropertyPipe(name)]
 ```
 
 I haven't bothered to indent the output like before, but you can get the gist of what's happening. 
+
+## Properties and defaults
+
+The property/3 relationship will fail to find matches if the given property key is not defined in the vertex or edge. There is a property/4 relationship which takes a default value in case the property is missing. Here is an example:
+
+```groovy
+gremlin> pt = pt.extend('''nickname(Person, Nickname) :- property(Person, 'nickname', NickName, '').''');
+...
+gremlin> g.V().as('p').pixy(pt, 'survivor($, &n)').select(['p', 'n'], {it.name}, {it})
+???
+```
+
+Without the default value in property/4, the property relationship will filter out any vertices that don't have the property 'nickname'. 
 
 ## Complex AND clauses with aunts, uncles, nieces and nephews
 
@@ -571,8 +587,55 @@ gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'survivor($, &)').
 
 ## Loops and descendants
 
-The entire set of rules defined prior to this section rely on four pre-defined relations, viz. property, out, in, both. In this section we introduce three new pre-defined relations called outLoop, inLoop and bothLoop. These relationships are looping versions of out, in and both that optionally take labels and min/max loops. Here are some examples:
+The entire set of rules defined prior to this section rely on four pre-defined relations, viz. property, out, in, both. In this section we introduce three new pre-defined relations called outLoop, inLoop and bothLoop. These relationships are looping versions of out, in and both that optionally take labels and min/max loops. 
 
+In the following example, inLoop is used to establish the descendant relationship. 
 
-## Survivors of descendants
+```groovy
+gremlin> pt = pt.extend('''descendant(Person, Descendant) :- inLoop(Person, ['father', 'mother'], Descendant).''');
+```
 
+Now you can query the descendants of Hilda Shriver as follows:
+
+```groovy
+gremlin> g.V('name', 'Hilda Shriver').pixy("descendant($, &)").name.order()
+???
+```
+
+You can limit the minimum/maximum length of the path by passing a list of two numbers in the last parameter of the loop relationship. If you pass one number, that number acts as the maximum length of the path selected by the loop relationship. 
+
+```groovy
+gremlin> pt = pt.extend(''' \
+      motherOrGrandmother(Person, Mogm) :- outLoop(Person, 'mother', Mogm, 2). \
+      secondOrderRelative(Person, R) :- bothLoop(Person, R, [2, 2]), not(both(Person, R)), Person \\= R. \
+    ''');
+
+The first rule establishes a maximum path length of two which limits the outLoop to mother and grandmother. The second rule traverses father/mother/wife relationships in either direction, but ensures that the person is not a first-order relative or self. 
+
+## Edges, labels and defaults
+
+Pixy supports pre-defined relationships corresponding to Gremlin's outE, inE, bothE, outV, inV, bothV and label steps. Since this example doesn't have any properties tied to edges, we have not had the need to use these relationship. In this section, we will express some of the previously discussed pre-defined relationships using the newly introduced ones. 
+
+```groovy
+gremlin> ptTemp = pt.extend(''' \
+    my_out(X, Y) :- outE(X, E), inV(E, Y). \
+    my_in(X, Y) :- inE(X, E), outV(E, Y). \
+    my_both(X, Y) :- bothE(X, E), bothV(E, Y), X \\= Y. \
+    my_out(X, Labels, Y) :- outE(X, Labels, E), inV(E, Y). \
+    my_in(X, Label, Y) :- inE(X, E), label(E, Label), outV(E, Y). \
+    my_both(X, Labels, Y) :- bothE(X, Labels, E), bothV(E, Y), X \\= Y. \
+  ''')
+```
+
+Note that my_in/3 matches a single label against the label of the edge. You can also inspect the properties of an edge using the property/3 and property/4 relationships. 
+
+## Wrap up
+
+This page took you through the creation of a Pixy domain model for a graph database holding a portion of the Kennedy family tree. We started with three types of edges, viz. father, mother and wife, and built a domain model with a whole lot of relationships. Here's the list of new relationships that we added
+
+```groovy
+gremlin> pt.getRelationSignatures()
+???
+```
+
+Please report your feedback, comments and suggestions to pixy (at) lambdazen.com, or as issues in this project. 
