@@ -1,5 +1,19 @@
 This page lists the predefined relationships in Pixy. 
 
+### property/3
+
+This corresponds to property(X, K, V) where X is either bound to a vertex or an edge. The key K must be bound to a String. The property value of the key K on element X will be looked up and unified with the V. 
+
+The match will fail if the property with key K is not defined. 
+
+### property/4
+
+This corresponds to property(X, K, V, D) where D is the default value and the remaining parameters follow the semantics of property/3. The default value must be bound to a number, string or boolean. 
+
+### label/2
+
+This corresponds to label(E, L) where E is bound to an edge. The label of the edge E will be looked up and unified with L. 
+
 ### out/2
 
 This corresponds to out(V1, V2) where there is an edge from V1 to V2. At least one of the vertices must be bound. 
@@ -51,20 +65,6 @@ This corresponds to outLoop(V1, L, V2) or outLoop(V1, V2, M) where the semantics
 ### inLoop/2, inLoop/3, inLoop/4, bothLoop/2, bothLoop/3, bothLoop/4
 
 Similar to outLoop/2, outLoop/3 and outLoop/4
-
-### property/3
-
-This corresponds to property(X, K, V) where X is either bound to a vertex or an edge. The key K must be bound to a String. The property value of the key K on element X will be looked up and unified with the V. 
-
-The match will fail if the property with key K is not defined. 
-
-### property/4
-
-This corresponds to property(X, K, V, D) where D is the default value and the remaining parameters follow the semantics of property/3. The default value must be bound to a number, string or boolean. 
-
-### label/2
-
-This corresponds to label(E, L) where E is bound to an edge. The label of the edge E will be looked up and unified with L. 
 
 ### (is)/2, (=)/2, (bool)/1
 
