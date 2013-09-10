@@ -396,11 +396,38 @@ gremlin> pt = pt.extend(''' \
      ''')
 ```
 
-The first rule says that a person is childless if no match for Child in parent(Child, Person) can be found. The second rule says that a person is living if there is no property called 'died'. We can now use a temporary rule-set with a new rule called 'childlessAunt' as follows:
+The first rule says that a person is childless if no match for Child in parent(Child, Person) can be found. The second rule says that a person is living if there is no property called 'died'. Note that the variable name in the second rule is '_'. A variable named '_' (underscore) in PROLOG represents a variable whose value can be anything. Each '_' automatically maps to a different variable. 
+
+We can now use a temporary rule-set with a new rule called 'childlessAunt' as follows:
 
 ```groovy
-gremlin> pt = pt.extend("clAunt(X, Y) :- aunt(X, Y), childless(Y). ")
+gremlin> ptTemp = pt.extend('clAunt(X, Y) :- aunt(X, Y), childless(Y).')
+...
+gremlin> g.V('name', 'John Fitzgerald Kennedy, Jr.').pixy(ptTemp, 'clAunt($, &)').name.order()
+==>Kathleen Agnes Kennedy
+==>Rose Marie Kennedy
 ```
+
+The pipe for 
+
+```groovy
+gremlin> g.V('name', 'John Fitzgerald Kennedy, Jr.').pixy(ptTemp, 'clAunt($, &)').name.toString()
+==>[GremlinStartPipe, GraphQueryPipe(has,vertex), 
+  IdentityPipe, AsPipe(__pixy_Parent_7,VertexQueryPipe(out,[father, mother],vertex)), 
+  VertexQueryPipe(out,[father],vertex), 
+  AsPipe(__pixy_output,VertexQueryPipe(in,[father],vertex)), 
+  PixyEvalPipe($__pixy_Parent_7,$__pixy_output,\=/2), 
+  PixyEvalPipe($,true,ifeq/2), CoalescePipe(__pixy_output), 
+  PropertyPipe(sex), FilterFunctionPipe, PixyEvalPipe($,'female',ifeq/2), 
+  PixySplitMergePipe(
+    [[IdentityPipe, CoalescePipe(__pixy_output), 
+      AsPipe(__pixy_Child_26,VertexQueryPipe(in,[father, mother],vertex)), 
+      AsPipe(__pixy_cut__32,PixyCutPipe), FilterFunctionPipe], 
+     [IdentityPipe]]), 
+  CoalescePipe(__pixy_output), PropertyPipe(name)]
+```
+
+The first part of the pipes finds out the siblings, filters them by sex, and then feeds them into a PixySplitMergePipe. The split-merge task consists of two pipes. The first one matches finds out children
 
 ## Cuts
 
