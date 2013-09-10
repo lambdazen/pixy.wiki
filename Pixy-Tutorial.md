@@ -520,7 +520,7 @@ This is a more readable version of the pipeline, but doesn't cover the Gremlin s
 
 We looked at cuts in the previous section. Cuts are PROLOG directives, represented using ! (exclamation mark). The semantics of cuts in Pixy are the same as the semantics of cuts in PROLOG. Cuts used to implement not(), but can also be used to improve performance of queries. Since this is an advanced topic, we will skip the discussion of cuts in this tutorial. 
 
-## Survivors
+## Survivors and parameters
 
 The power of the Kennedy family is only matched by the tragedies faced by some of its notable members. In this section, we will develop a query that looks for the survivors of person who lost his/her life. The definition of a survivor is someone who is a son/daughter or son-in-law/daughter-in-law, or grandchild who was living at the time of death. Although the definition seems complex, we can break it down into smaller PROLOG rules. 
 
@@ -541,7 +541,9 @@ gremlin> g.V().as('p').pixy(pt, 'livingAsOf($, ?)', 1950).select(['p'], {it.name
 ???
 ```
 
-So far it looks good. Now, we can define a survivor as follows:
+In the above query, we are passing 1950 as a *parameter*. A Pixy query can have any number of question marks which can be replaced with string, numeric or boolean parameters. 
+
+With the help of livingAsOf/2, we can define survivor/2 as follows:
 
 ```groovy
 gremlin> pt = pt.extend(''' \
@@ -560,12 +562,17 @@ gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'survivor($, &)').
 ???
 ```
 
+The query path as you can imagine is a monster (syn. Gremlin, Pixy). 
+
+```groovy
+gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'survivor($, &)').name.toString()
+???
+```
+
 ## Loops and descendants
+
+The entire set of rules defined prior to this section rely on four pre-defined relations, viz. property, out, in, both. In this section we introduce three new pre-defined relations called outLoop, inLoop and bothLoop. These relationships are looping versions of out, in and both that optionally take labels and min/max loops. Here are some examples:
+
 
 ## Survivors of descendants
 
-## Sending more than one input
-
-## Getting more than one output
-
-## Parameters
