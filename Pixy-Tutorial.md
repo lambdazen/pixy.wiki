@@ -154,7 +154,7 @@ gremlin> pt = pt.extend(''' \
     ''');
 ```
 
-Horn clauses model OR conditions using separate rules for each OR clause. This means that spouse(X, Y) is true if wife(X, Y) is true, or husband(X, Y) is true. This style followed by PROLOG is more natural than SQL-like languages that rely on UNIONs and OUTER JOINs. 
+Horn clauses model OR conditions using separate rules for each OR clause. This means that spouse(X, Y) is true if wife(X, Y) is true, or husband(X, Y) is true. 
 
 Let's take this for a run: Who are JFK's parents?
 
@@ -401,7 +401,7 @@ ropertyPipe(name)]
 
 I haven't bothered to indent the output like before, but you can get the gist of what's happening. 
 
-## Aunts, uncles, nieces and nephews
+## Complex AND clauses with aunts, uncles, nieces and nephews
 
 Let's define them:
 
@@ -430,6 +430,21 @@ gremlin> g.V('name', 'Edward Moore Kennedy, Sr.').pixy(ptTemp, 'deadNephew($, &)
 ```
 
 The answer is John Fitzgerald Kennedy, Jr. who lost his life in a plane crash. 
+
+## Complex OR clauses with in-laws
+
+We initially modeled spouse and parent using OR clauses, and later changed them to use the both relationship and multiple-labels (respectively). In this section, we will look at a case where multiple Horn clauses can not be avoided.
+
+```groovy
+gremlin> pt = pt.extend(''' \
+      brotherInLaw(Person, BIL) :- spouse(Person, Spouse), brother(Spouse, BIL). \
+      brotherInLaw(Person, BIL) :- sibling(Person, Sister), husband(Sister, BIL). \
+      sisterInLaw(Person, SIL) :- spouse(Person, Spouse), sister(Spouse, SIL). \
+      sisterInLaw(Person, SIL) :- sibling(Person, Sister), wife(Sister, SIL). \
+    ''')
+```
+
+As you can see each rule requires two Horn clauses that are OR-ed. The pattern matching for brotherInLaw finds a path either through the spouse or through the sibling. The PROLOG-style of encoding OR-conditions is more natural than SQL-like languages that rely on UNIONs and OUTER JOINs. Furthermore, a rule such as brotherInLaw can use the rules in the existing theory which consists of spouse, brother, sibling and husband. For these reasons, a Pixy domain model is easier to maintain than SQL-style queries built from scratch, especially if the system needs to perform complex pattern matching and logical reasoning. 
 
 ## Nots and the living
 
@@ -542,6 +557,15 @@ gremlin> g.V().as('p').pixy(pt, 'livingAsOf($, ?)', 1950).select(['p'], {it.name
 ==>[p:Arnold Schwarzenegger, born 1947]
 ==>[p:Janet Lee Bouvier, born 1907, died 1989]
 ==>[p:John Fitzgerald Kennedy, Sr., born 1917, died 1963]
+```
+
+This is the first query that we have executed with more than one vertex in its input. However, it should be noted that any of the Pixy queries in prior sections can be executed on any number of input vertices. If you mark the input using an 'as' step, you can run a 'select' to pick the input and the output of each query. 
+
+For example, here is a query that shows all sisterInLaw relationships in the database. 
+
+```groovy
+gremlin> g.V().as('person').pixy(pt, 'sisterInLaw($, &sil)').select(['person', 'sil'], {it.name}, {it.name})
+???
 ```
 
 ## Loops and descendants
