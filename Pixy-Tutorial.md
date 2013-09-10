@@ -670,18 +670,42 @@ gremlin> pt = pt.extend(''' \
 
 The first rule establishes a maximum path length of two which limits the outLoop to mother and grandmother. The second rule traverses father/mother/wife relationships in either direction, but ensures that the person is not a first-order relative or self. 
 
-## Edges, labels and defaults
+Let's try the two queries:
 
-Pixy supports pre-defined relationships corresponding to Gremlin's outE, inE, bothE, outV, inV, bothV and label steps. Since this example doesn't have any properties tied to edges, we have not had the need to use these relationship. In this section, we will express some of the previously discussed pre-defined relationships using the newly introduced ones. 
+```groovy
+gremlin> g.V('name', 'Anthony Paul Kennedy Shriver').pixy(pt, 'motherOrGrandmother($, &)').name.order()
+==>Eunice Mary Kennedy
+==>Rose Elizabeth Fitzgerald
+```
+
+This picks up the mother and grandmother as expected. Here's the query for second order relatives of Anthony Paul Kennedy Shriver:
+
+```groovy
+gremlin> g.V('name', 'Anthony Paul Kennedy Shriver').pixy(pt, 'secondOrderRelative($, &)').name.order().unique()
+==>Hilda Shriver
+==>Joseph Patrick Kennedy, Sr.
+==>Maria Owings Shriver
+==>Mark Kennedy Shriver
+==>Robert Sargent Shriver III
+==>Robert Sargent Shriver, Sr.
+==>Rose Elizabeth Fitzgerald
+==>Timothy Perry Shriver
+```
+
+We need to use unique() to filter out duplicate matches of the same people through different paths. Note that none of the second order relatives are directly related to Anthony. 
+
+## Edges and labels
+
+Pixy supports pre-defined relationships corresponding to Gremlin's outE, inE, bothE, outV, inV, bothV and label steps. Since this example doesn't have any properties tied to edges, we have not had the need to use these relationships. In this section, we will express some of the previously discussed pre-defined relationships using the newly introduced ones. 
 
 ```groovy
 gremlin> ptTemp = pt.extend(''' \
     my_out(X, Y) :- outE(X, E), inV(E, Y). \
     my_in(X, Y) :- inE(X, E), outV(E, Y). \
-    my_both(X, Y) :- bothE(X, E), bothV(E, Y), X \\= Y. \
+    my_both(X, Y) :- bothE(X, E), bothV(E, Y), X \\\\= Y. \
     my_out(X, Labels, Y) :- outE(X, Labels, E), inV(E, Y). \
     my_in(X, Label, Y) :- inE(X, E), label(E, Label), outV(E, Y). \
-    my_both(X, Labels, Y) :- bothE(X, Labels, E), bothV(E, Y), X \\= Y. \
+    my_both(X, Labels, Y) :- bothE(X, Labels, E), bothV(E, Y), X \\\\= Y. \
   ''')
 ```
 
