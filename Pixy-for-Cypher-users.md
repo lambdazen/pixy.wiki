@@ -311,7 +311,7 @@ can be written as
 
 ```groovy
 m = [:]
-g.V('id', 2).as('n').transform({ it, m -> m.n.out().size() }).as('count').select(['n', 'count'])
+g.V('id', 2).as('n').transform({ it.out().size() }).as('count').select(['n', 'count'])
 ```
 
 This query works by executing the out() inside a transform and finding out the size() of the list. 
