@@ -154,8 +154,6 @@ The second line is the Gremlin query that invokes the Pixy rule defined in the f
 
 The Gremlin expression captures the start, and marks it using the *as step* as 'a'. The vertex is then fed into a Pixy query of knows_knows, where the first parameter $a is bound to 'a'. The second and third parameters are &b and &c, which represent outputs to named steps 'b' and 'c'. Note that all inputs are represented by $[step] or just $ for the input to the pixy step. Outputs are represented by &[step] or just & for the output of the pixy step. At the end of the pixy step, you will have matched b and c from a. The last step simply selects a, b, and c to be output. 
 
-The Gremlin expression for a Cypher query is typically of the form g.[START step(s)].[MATCH and WHERE steps with or without Pixy].[WHERE, GROUP and ORDER steps].[RETURN steps]. 
-
 ### Knows in 3 steps
 
 ```
@@ -385,9 +383,10 @@ The overall approach to translate Cypher queries to Gremlin/Pixy can be summariz
 - Write the START clause as g.V(...)
 - Do simple MATCH-es using in/out/both steps and complex matches using Pixy queries and rules
 - Perform WHERE checks either inside Pixy's rules or in Gremlin's filter closures
-- Access properties and labels using Gremlin's property steps and transform closures
-- Use order to perform ORDER BY
-- Use sideEffect and groupCount to perform counts, sums, totals, etc
+- Access properties and labels using Gremlin's key steps (such as it.name) and transform closures
+- Use select() to capture the RETURN values
+- Use order() to handle ORDER BY
+- Use sideEffect() and groupCount() to perform counts, sums, totals, etc
 - Use ranges [min..max] to handle SKIP and LIMIT
 
 For a proper introduction to Pixy, you should go over [Gremlin documentation](https://github.com/tinkerpop/gremlin/wiki) and then the [Pixy Tutorial](https://github.com/lambdazen/pixy/wiki/Pixy-Tutorial). 
