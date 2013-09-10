@@ -408,7 +408,7 @@ gremlin> g.V('name', 'John Fitzgerald Kennedy, Jr.').pixy(ptTemp, 'clAunt($, &)'
 ==>Rose Marie Kennedy
 ```
 
-The pipe for 
+The pipe for the query looks like this:
 
 ```groovy
 gremlin> g.V('name', 'John Fitzgerald Kennedy, Jr.').pixy(ptTemp, 'clAunt($, &)').name.toString()
@@ -427,7 +427,24 @@ gremlin> g.V('name', 'John Fitzgerald Kennedy, Jr.').pixy(ptTemp, 'clAunt($, &)'
   CoalescePipe(__pixy_output), PropertyPipe(name)]
 ```
 
-The first part of the pipes finds out the siblings, filters them by sex, and then feeds them into a PixySplitMergePipe. The split-merge task consists of two pipes. The first one matches finds out children
+The first part of the pipes finds out the siblings, filters them by sex, and then feeds them into a PixySplitMergePipe. The split-merge task consists of two pipes. The first one matches finds out the children of the aunt. Any match passes through the PixyCutPipe which stops further child matches. The last FilterFunctionPipe always fails. If the cut encounters a match, the PixySplitMergePipe doesn't bother with matches from the second pipe. The second pipe always matches the aunt, which at this point is guaranteed to be childless. 
+
+Some of the details are lost in the toString() method of the GremlinPipeline. You can get a more readable plan from Pixy using the toString() method on the PixyPipe object. Here's the output for the above query:
+
+```groovy
+gremlin> ptTemp.makePipe('clAunt($, &)').toString()
+==>out([father, mother]) -> as('__pixy_Parent_7') 
+   -> out([father]) -> in([father]) -> as('__pixy_output') 
+   -> pixyEval([$__pixy_Parent_7, $__pixy_output, \=/2])
+   -> pixyEval($ ifeq true) -> coalesce('__pixy_output') 
+   -> property('sex') -> filter(this != null) -> pixyEval($ ifeq 'female') 
+   -> merge([coalesce('__pixy_output') -> in([father, mother]) -> as('__pixy_Child_26') 
+             -> pixyCut() -> as('__pixy_cut__32') -> fail, 
+           ]) 
+   -> coalesce([__pixy_Child_33, __pixy_Child_26]) -> coalesce('__pixy_output')
+```
+
+This is a more readable version of the pipeline, but doesn't cover the Gremlin steps before/after the Pixy-generated part of the pipeline. 
 
 ## Cuts
 
