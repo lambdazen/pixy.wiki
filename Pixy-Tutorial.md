@@ -46,13 +46,13 @@ gremlin> g = new BitsyGraph(java.nio.file.Paths.get('C:/temp/kennedy'))
 That's it for the database. To set up Pixy, you run the following command:
 
 ```groovy
-gremlin> GremlinGroovyPipeline.class.metaClass.pixy { PixyTheory pt, String query, String... args -> pt.makePipe(query, args).pixyStep(delegate) }
+gremlin> GremlinGroovyPipeline.class.metaClass.pixy { PixyTheory pt, String query, Object... args -> pt.makePipe(query, args).pixyStep(delegate) }
 ==>null
 ```
 
 The above code adds a new step called 'pixy' to the standard Gremlin pipeline. This is the only point of integration between Pixy and Gremlin. In the future, this will be made simpler using the new Gremlin.use() feature. 
 
-At this point, we can start writing rules and queries. 
+At this point, we can start writing rules and queries. The reader will find it easier to follow the tutorial if he/she understands Gremlin and a bit of PROLOG. Advanced PROLOG features such as recursion and list comprehension aren't supported in Pixy -- so it might be easier to start with this tutorial and refer to PROLOG documentation when you have questions. The idea behind Pixy is to support a subset of PROLOG, while faithfully followings its syntax and semantics for that subset of features. Pixy uses Igor Maznitza's excellent [Java Prolog Parser](http://code.google.com/p/java-prolog-parser/) to parse its rules. 
 
 ## Hello father, hello child
 
@@ -498,7 +498,51 @@ We looked at cuts in the previous section. Cuts are PROLOG directives, represent
 
 ## Survivors
 
+The power of the Kennedy family is only matched by the tragedies faced by some of its notable members. In this section, we will develop a query that looks for the survivors of person who lost his/her life. The definition of a survivor is someone who is a son/daughter, son-in-law/daughter-in-law, or grandchild who was living at the time of death. Although the definition seems complex, we can break it down into smaller PROLOG rules. 
 
+```groovy
+gremlin> pt = pt.extend(''' \
+      livingAsOf(Person, Year) :- property(Person, 'born', Year1), Year1 =< Year, livingAsOfSub(Person, Year). \
+      livingAsOfSub(Person, Year) :- property(Person, 'died', Year2), Year2 >= Year. \
+      livingAsOfSub(Person, Year) :- not(property(Person, 'died', _)). \
+    ''')
+```
+
+Here we define a relation livingAsOf/2 which takes a Person and a Year and checks to see if that person was born before the given year and is either living now, or died after the year. The second part of the query is handled by livingAsOfSub/2. 
+
+Let's test this query by finding out which Kennedys were living as of 1950. 
+
+```groovy
+gremlin> g.V().as('p').pixy(pt, 'livingAsOf($, ?)', 1950).select(['p'], {it.name + ', born ' + it.born + (it.died ? ', died ' + it.died : '') })
+==>[p:Edwin Arthur Schlossberg, born 1945]
+==>[p:Robert Francis Kennedy, Sr., born 1925, died 1968]
+==>[p:Jean Ann Kennedy, born 1928]
+==>[p:Eunice Mary Kennedy, born 1921, died 2009]
+==>[p:Henry Wiggin Bennett, Jr., born 1895, died 1981]
+==>[p:Ann Brannack, born 1892, died 1955]
+==>[p:Jacqueline Lee Bouvier, born 1929, died 1994]
+==>[p:Virginia Joan Bennet, born 1900, died 1975]
+==>[p:Ethel Skakel Kennedy, born 1928]
+==>[p:George Skakel, born 1892, died 1955]
+==>[p:Mary Cavendish, born 1895, died 1988]
+==>[p:Patricia Helen Kennedy, born 1924, died 2006]
+==>[p:John Vernou Bouvier III, born 1891, died 1957]
+==>[p:Sydney Turing Barlow Lawford, born 1865, died 1953]
+==>[p:Joseph Patrick Kennedy, Sr., born 1888, died 1969]
+==>[p:Edward William Spencer Cavendish, born 1895, died 1950]
+==>[p:Virginia Joan Kennedy, born 1936]
+==>[p:Stephen Edward Smith Sr., born 1927, died 1990]
+==>[p:Peter Sydney Ernest Lawford, born 1923, died 1984]
+==>[p:Rose Elizabeth Fitzgerald, born 1890, died 1995]
+==>[p:Rose Marie Kennedy, born 1918, died 2005]
+==>[p:Robert Sargent Shriver, Jr., born 1915, died 2011]
+==>[p:Edward Moore Kennedy, Sr., born 1932, died 2009]
+==>[p:May Sommerville Bunny, born 1883, died 1972]
+==>[p:Hilda Shriver, born 1883, died 1977]
+==>[p:Arnold Schwarzenegger, born 1947]
+==>[p:Janet Lee Bouvier, born 1907, died 1989]
+==>[p:John Fitzgerald Kennedy, Sr., born 1917, died 1963]
+```
 
 ## Loops and descendants
 
