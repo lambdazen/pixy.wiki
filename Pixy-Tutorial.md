@@ -448,7 +448,11 @@ This is a more readable version of the pipeline, but doesn't cover the Gremlin s
 
 ## Cuts
 
+We looked at cuts in the previous section. Cuts are PROLOG directives, represented using ! (exclamation mark). The semantics of cuts in Pixy are the same as the semantics of cuts in PROLOG. Cuts used to implement not(), but can also be used to improve performance of queries. Since this is an advanced topic, we will skip the discussion of cuts in this tutorial. 
+
 ## Survivors
+
+
 
 ## Loops and descendants
 
