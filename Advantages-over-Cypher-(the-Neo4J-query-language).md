@@ -1,0 +1,9 @@
+The combination of Pixy and Gremlin offers the following advantages over Cypher:
+
+- Supports domain models: The domain model in Pixy is akin to views in SQL. Cypher which is modeled after SQL doesn't currently support the "view" concept. 
+
+- Simpler scripts: Since the domain model can have rules that depend on other rules, a complex query will be much simpler with Pixy+Gremlin than with Cypher. 
+
+- Well-understood execution plan: The output of Pixy is a Gremlin pipeline. If the performance is poor for some reason, you can change the order of expressions in the Horn clause to fine-tune the output pipeline. If that doesn't work, you can write the pipeline from scratch in Gremlin. Cypher doesn't have the same level of transparency in its execution plans. 
+
+- Expressive power: Since the rules in Pixy are defined using Horn clauses, you can use any combination of AND, OR and NOT conditions. This is currently not possible with Cypher. 
