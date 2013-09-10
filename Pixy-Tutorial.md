@@ -30,9 +30,9 @@ gremlin>
 The first couple of commands will import classes from Pixy and Bitsy. 
 
 ```groovy
-gremlin> import com.lambdazen.bitsy.BitsyGraph;
+gremlin> import com.lambdazen.bitsy.BitsyGraph
 ...
-gremlin> import com.lambdazen.pixy.*;
+gremlin> import com.lambdazen.pixy.*
 ...
 ```
 
@@ -366,7 +366,7 @@ gremlin> pt = pt.extend(''' \
       sibling(Person1, Person2) :- father(Person1, Parent), father(Person2, Parent), Person1 \\\\= Person2.  \
       brother(Person1, Person2) :- sibling(Person1, Person2), property(Person2, 'sex', 'male'). \
       sister(Person1, Person2) :- sibling(Person1, Person2), property(Person2, 'sex', 'female'). \
-    ''');
+    ''')
 ```
 
 The first rule defines sibling as someone who shares a father, but isn't the same person. The operator \= is a PROLOG operator for not-equals. The next two rules refine sibling as brother and sister. 
@@ -412,7 +412,7 @@ I haven't bothered to indent the output like before, but you can get the gist of
 The property/3 relationship will fail to find matches if the given property key is not defined in the vertex or edge. There is a property/4 relationship which takes a default value in case the property is missing. Here is an example:
 
 ```groovy
-gremlin> pt = pt.extend('''nickname(Person, Nickname) :- property(Person, 'nickname', Nickname, '').''');
+gremlin> pt = pt.extend('''nickname(Person, Nickname) :- property(Person, 'nickname', Nickname, '').''')
 ...
 gremlin> g.V().as('p').pixy(pt, 'nickname($, &n)').select(['p', 'n'], {it.name}, {it})
 ==>[p:Edwin Arthur Schlossberg, n:]
@@ -438,7 +438,7 @@ gremlin> pt = pt.extend(''' \
     ''')
 ```
 
-Once you understand PROLOG's syntax, these rules are very easy to write because they can use the logic built into other rules. For example, the definition of an aunt relies on the definition of sister, which relies on the definition of sibling. The semantics of these relationships are clear because of the domain model, which in this case is a model of blood relations. 
+Once you understand PROLOG's syntax, these rules are very easy to write because they can use the logic built into other rules. For example, the definition of an aunt relies on the definition of sister, which relies on the definition of sibling. The semantics of these relationships are clear because of the domain model, which in this case is a model of family relations. 
 
 To make it interesting, we will create a temporary PixyTheory (ptTemp) with a relation deadNephew defined as:
 
@@ -644,7 +644,7 @@ The entire set of rules defined prior to this section rely on four pre-defined r
 In the following example, inLoop is used to establish the descendant relationship. 
 
 ```groovy
-gremlin> pt = pt.extend('''descendant(Person, Descendant) :- inLoop(Person, ['father', 'mother'], Descendant).''');
+gremlin> pt = pt.extend('''descendant(Person, Descendant) :- inLoop(Person, ['father', 'mother'], Descendant).''')
 ```
 
 Now you can query the descendants of Hilda Shriver as follows:
@@ -665,7 +665,7 @@ You can limit the minimum/maximum length of the path by passing a list of two nu
 gremlin> pt = pt.extend(''' \
       motherOrGrandmother(Person, Mogm) :- outLoop(Person, 'mother', Mogm, 2). \
       secondOrderRelative(Person, R) :- bothLoop(Person, R, [2, 2]), not(both(Person, R)), Person \\\\= R. \
-    ''');
+    ''')
 ```
 
 The first rule establishes a maximum path length of two which limits the outLoop to mother and grandmother. The second rule traverses father/mother/wife relationships in either direction, but ensures that the person is not a first-order relative or self. 
@@ -717,7 +717,37 @@ This page took you through the creation of a Pixy domain model for a graph datab
 
 ```groovy
 gremlin> pt.getRelationSignatures()
-???
+==>aunt/2
+==>brother/2
+==>brotherInLaw/2
+==>childless/1
+==>daughter/2
+==>father/2
+==>grandparent/2
+==>grandparent/3
+==>husband/2
+==>living/1
+==>livingAsOf/2
+==>livingAsOfSub/2
+==>mother/2
+==>motherOrGrandmother/2
+==>nephew/2
+==>nickname/2
+==>niece/2
+==>parent/2
+==>secondOrderRelative/2
+==>sibling/2
+==>sister/2
+==>sisterInLaw/2
+==>son/2
+==>spouse/2
+==>survivor/2
+==>survivorSub/2
+==>uncle/2
+==>wife/2
+==>youngerBrother/2
 ```
+
+In the course of this tutorial, we have created a domain model with 29 rules that capture various family relations. Any of these rules can be turned into Gremlin pipes to query the underlying graph database. We showed over 20 examples of such queries and the execution plans for some of them. You can go through a similar exercise with your graph database to come up with a domain model that works for your database. A good domain model can greatly simplify the query-writing experience while maintaining the portability of your application. 
 
 Please report your feedback, comments and suggestions to pixy (at) lambdazen.com, or as issues in this project. 
