@@ -1,12 +1,8 @@
-This page introduces Pixy and Gremlin for Cypher users. For a proper introduction to Pixy, you should go over [Gremlin documentation](https://github.com/tinkerpop/gremlin/wiki) and then the [Pixy Tutorial](https://github.com/lambdazen/pixy/wiki/Pixy-Tutorial). 
-
-The purpose of the section is to show that thinking in Cypher isn't much different from thinking in Gremlin+Pixy. To demonstrate this, we take queries from the Cypher documentation and translate them to Gremlin+Pixy. 
+This page introduces Pixy and Gremlin for Cypher users. The purpose of the section is to show that thinking in Cypher isn't much different from thinking in Gremlin+Pixy. To demonstrate this, we take queries from the Cypher documentation and translate them to Gremlin+Pixy. 
 
 Every language has its strengths. Pixy's strength lies in its domain model and expressiveness. Gremlin's strength lies in the simplicity and power of the "step" abstraction. Cypher's strength lies in its readability. There are queries such as aunt and survivor in the [Pixy Tutorial](https://github.com/lambdazen/pixy/wiki/Pixy-Tutorial) that can not be converted to Cypher queries. Similarly, there are Cypher queries in this page that can not be translated to Gremlin. However, we will see that the overall approach to both Cypher and Gremlin+Pixy is the same. 
 
 The queries in this chapter have not been tested for accuracy. So there may be mistakes. Please report any errors to pixy (at) lambdazen.com. 
-
-## Let's get started
 
 The queries in this section are taken from the Cypher documentation on [Reading Clauses](http://docs.neo4j.org/chunked/milestone/query-read.html). 
 
@@ -56,7 +52,13 @@ START a=node(1), b=node(2)
 RETURN a,b
 ```
 
-This is not currently supported in Gremlin. If this is a useful feature, we can implement a 'cross' step that works as g.V(1).as('a').cross(g.V(2)).as('b')
+can be written as
+
+```groovy
+g.V('id', 1).as('a').transform({ g.V('id', 2) }).scatter().as('b').select(['a', 'b'])
+```
+
+The Gremlin query works by storing node(1) as 'a'. The next transform and scatter step essential performs a cross join on 'a' and 'b'. 
 
 ### Traversing an edge (both)
 
@@ -254,11 +256,11 @@ g.V('id', 1).filter({ (it.age < 30 && it.name.equals('Tobias')) || (!it.name.equ
 
 Since Gremlin is based on Groovy/Java, it can pretty much do any type of filtering on the nodes. Index lookups however should directly be coded in the E() and V() steps. 
 
-Note that the above query only picks up the node with ID 1. This is because Gremlin doesn't naturally support UNIONs. You can use something like this to work around this: [1, 3]._().scatter().transform({ g.V('id', it).toList()}).scatter(). The previous Gremlin expression sends 1 and 3 in a pipe and transforms it to the vertices with ID 1 and 3. 
+Note that the above query only picks up the node with ID 1. This is because Gremlin doesn't naturally support UNIONs. You can use something like this to work around this: [1, 3]._().scatter().transform({ g.V('id', it)}).scatter(). The previous Gremlin expression sends 1 and 3 in a pipe and transforms it to the vertices with ID 1 and 3. 
 
-It is generally not a good practice to address nodes by ID. It is better to lookup nodes by indexes. 
+It is generally not a good practice to address nodes by ID. Nodes should be accessed by their properties. For this reason, we will use the expression g.V(...) to represent the start of an expression that matches multiple nodes by their ID. 
 
-### No edge
+### No edge to a vertex
 
 ```
 START persons=node(*), peter=node(2)
@@ -276,3 +278,116 @@ g.V('id', 2).as('peter').transform({ g.V() }).scatter().as('person').pixy(pt, 'd
 
 Here the first transform step outputs all the vertices to get combinations of person and peter, which then go through the doesntKnow relationship. 
 
+### Counting friends and friend-of-friends
+
+```
+START me=node(1)
+MATCH me-->friend-->friend_of_friend
+RETURN count(distinct friend_of_friend), count(friend_of_friend)
+```
+
+can be written as
+
+```
+pt = new PixyTheory('''fof(A, C) :- out(A, 'friend', B), out(B, 'friend', C). ''')
+
+fofMap = [:] // will have size() == count(distinct friend_of_friend)
+total = 0; // will be count(friend_of_friend)
+
+g.V('id', 1).as('a').pixy(pt, 'fof($, &)').groupCount(fofMap).sideEffect({total++})
+```
+
+The groupCount() step creates a map of available friend-of-friends and the number of paths to that person. The sideEffect() step does a dumb increment on each hit. 
+
+The grouping, ordering and counting steps are procedural by nature. These are better fits for Gremlin than Pixy. Furthermore, Gremlin's step abstraction lets you do any number of groupCounts, like say maintaining the number of friend_of_friends per friend in a map. 
+
+## Number of outgoing edges
+
+```
+START n=node(2)
+MATCH (n)-->(x)
+RETURN n, count(*)
+```
+
+can be written as
+
+```groovy
+m = [:]
+g.V('id', 2).as('n').transform({ it, m -> m.n.out().size() }).as('count').select(['n', 'count'])
+```
+
+This query works by executing the out() inside a transform and finding out the size() of the list. 
+
+## Sum of a property
+
+```
+START n=node(2,3,4)
+RETURN sum(n.property)
+```
+
+can be written as
+
+```groovy
+total = 0;
+g.V(...).sideEffect({total += it.property})
+```
+
+## Distinct counts of properties
+
+```
+START a=node(2)
+MATCH a-->b
+RETURN count(distinct b.eyes)
+```
+
+can be written as
+
+```
+m = [:] // the size() is count(distinct b.eyes)
+
+g.V('id', 2).out().groupCount(m, {it.eyes})
+```
+
+## Order by descending
+
+```
+START n=node(3,1,2)
+RETURN n
+ORDER BY n.name DESC
+```
+
+can be written as
+
+```
+g.V(...).order({ it.b.name <=> it.a.name })
+```
+
+## Skip and limit
+
+```
+START n=node(3, 4, 5, 1, 2)
+RETURN n
+ORDER BY n.name
+SKIP 1
+LIMIT 2
+```
+
+can be written as
+
+```
+g.V(...).order({ it.a.name <=> it.b.name })[1..2]
+```
+
+# Wrap up
+
+The overall approach to translate Cypher queries to Gremlin/Pixy can be summarized as follows:
+
+- Write the START clause as g.V(...)
+- Do simple MATCH-es using in/out/both steps and complex matches using Pixy queries and rules
+- Perform WHERE checks either inside Pixy's rules or in Gremlin's filter closures
+- Access properties and labels using Gremlin's property steps and transform closures
+- Use order to perform ORDER BY
+- Use sideEffect and groupCount to perform counts, sums, totals, etc
+- Use ranges [min..max] to handle SKIP and LIMIT
+
+For a proper introduction to Pixy, you should go over [Gremlin documentation](https://github.com/tinkerpop/gremlin/wiki) and then the [Pixy Tutorial](https://github.com/lambdazen/pixy/wiki/Pixy-Tutorial). 
