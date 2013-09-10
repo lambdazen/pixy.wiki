@@ -370,7 +370,7 @@ gremlin> pt = pt.extend(''' \
 
 Once you understand PROLOG's syntax, these rules are very easy to write because they can use the logic built into other rules. For example, the definition of an aunt relies on the definition of sister, which relies on the definition of sibling. The semantics of these relationships are clear because of the domain model, which in this case is a model of blood relations. 
 
-To make it interesting, we will create a temporary PixyTheory with a relation deadNephew defined as:
+To make it interesting, we will create a temporary PixyTheory (ptTemp) with a relation deadNephew defined as:
 
 ```groovy
 gremlin> ptTemp = pt.extend('''deadNephew(Person, Nephew) :- nephew(Person, Nephew), property(Nephew, 'died', _).''')
@@ -385,7 +385,24 @@ gremlin> g.V('name', 'Edward Moore Kennedy, Sr.').pixy(ptTemp, 'deadNephew($, &)
 
 The answer is John Fitzgerald Kennedy, Jr. who lost his life in a plane crash. 
 
-## Nots, cuts and the living
+## Nots and the living
+
+Pixy supports not() relations on top of other relationship. We will now define some rules using nots:
+
+```groovy
+gremlin> pt = pt.extend(''' \
+       childless(Person) :- not(parent(Child, Person)). \
+       living(Person) :- not(property(Person, 'died', _)). \
+     ''')
+```
+
+The first rule says that a person is childless if no match for Child in parent(Child, Person) can be found. The second rule says that a person is living if there is no property called 'died'. We can now use a temporary rule-set with a new rule called 'childlessAunt' as follows:
+
+```groovy
+gremlin> pt = pt.extend("clAunt(X, Y) :- aunt(X, Y), childless(Y). ")
+```
+
+## Cuts
 
 ## Survivors
 
