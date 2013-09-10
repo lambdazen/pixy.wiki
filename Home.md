@@ -13,5 +13,5 @@ Please report your feedback, comments and suggestions to pixy (at) lambdazen.com
   - [Advantages over Cypher (the Neo4J query language)](https://github.com/lambdazen/pixy/wiki/Advantages-over-Cypher)
 - [Getting Pixy](https://github.com/lambdazen/pixy/wiki#getting-pixy)
 - [Pixy Tutorial](https://github.com/lambdazen/pixy/wiki/Pixy-Tutorial): This is a good starting point for Gremlin users. 
-- [Pixy for Cypher users](https://github.com/lambdazen/pixy/wiki/Pixy-for-Cypher-users): This is a good starting point for Cypher users. However, it is recommended that you go through the Pixy tutorial after learning Gremlin. 
+- [Pixy for Cypher users](https://github.com/lambdazen/pixy/wiki/Pixy-for-Cypher-users): This is a good starting point for Cypher users. However, it is recommended that you go through the Pixy tutorial after learning Gremlin to properly leverage the domain modeling capabilities in Pixy. 
 - [Predefined relationships in Pixy](https://github.com/lambdazen/pixy/wiki/Predefined-relationships-in-Pixy): This is a reference page listing all the predefined relationships that translate to Gremlin steps. 
