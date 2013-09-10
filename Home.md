@@ -2,7 +2,9 @@ Pixy is a declarative graph query language that works on any [Blueprints-compati
 
 Pixy enables complex pattern matching and logic programming on graph databases by translating PROLOG-style rules and goals to [Gremlin pipelines](https://github.com/tinkerpop/gremlin/wiki) that represent graph traversal operations. Queries in Pixy can also be seemlessly integrated into Gremlin expressions. The combination of Pixy and Gremlin gives the programmer the full power of two graph querying paradigms, viz. graph pattern matching and graph traversal. 
 
-Pixy is an open-source contribution from [LambdaZen](http://lambdazen.com), the maker of the [Bitsy Graph Database](https://bitbucket.org/lambdazen/bitsy/wiki/Home), and is available under the Apache 2.0 license. The project was motivated from the need for a portable graph query language based on pattern matching (rather than graph traversal) that could attract a wider audience to the Tinkerpop software stack. Although all testing is done with Bitsy, the goal of this project is to be portable and vendor-neutral. You can report bugs using Pixy on any Blueprints-compatible graph database. Contributions (pull requests) from vendors and enthusiasts are welcome. 
+Pixy is an open-source contribution from [LambdaZen](http://lambdazen.com), the maker of the [Bitsy Graph Database](https://bitbucket.org/lambdazen/bitsy/wiki/Home), and is available under the Apache 2.0 license. The project was motivated from the need for a portable graph query language based on pattern matching (rather than graph traversal) that could attract a wider audience to the Tinkerpop software stack. Although all testing is done with Bitsy, the goal of this project is to be portable and vendor-neutral. 
+
+Please report your feedback, comments and suggestions to pixy (at) lambdazen.com, or as issues in this project. You can report bugs using Pixy on any Blueprints-compatible graph database. Contributions (pull requests) from vendors and enthusiasts are welcome. 
 
 ## Deep dive
 
@@ -13,4 +15,3 @@ Pixy is an open-source contribution from [LambdaZen](http://lambdazen.com), the 
 - [Pixy Tutorial](https://github.com/lambdazen/pixy/wiki/Pixy-Tutorial): This is a good starting point for Gremlin users. 
 - [Pixy for Cypher users](https://github.com/lambdazen/pixy/wiki/Pixy-for-Cypher-users): This is a good starting point for Cypher users. However, it is recommended that you go through the Pixy tutorial after learning Gremlin. 
 
-Please report your feedback, comments and suggestions to pixy (at) lambdazen.com, or as issues in this project. 
