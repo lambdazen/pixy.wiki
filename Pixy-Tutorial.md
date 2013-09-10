@@ -446,6 +446,15 @@ gremlin> pt = pt.extend(''' \
 
 As you can see each rule requires two Horn clauses that are OR-ed. The pattern matching for brotherInLaw finds a path either through the spouse or through the sibling. The PROLOG-style of encoding OR-conditions is more natural than SQL-like languages that rely on UNIONs and OUTER JOINs. Furthermore, a rule such as brotherInLaw can use the rules in the existing theory which consists of spouse, brother, sibling and husband. For these reasons, a Pixy domain model is easier to maintain than SQL-style queries built from scratch, especially if the system needs to perform complex pattern matching and logical reasoning. 
 
+Although we only feed each query one vertex, it should be noted that any of earlier queries can be executed on any number of input vertices (aka starts). If you mark the input using an 'as' step, you can run a 'select' to pick the input and the output of each query. 
+
+For example, here is a query that shows all sisterInLaw relationships in the database. 
+
+```groovy
+gremlin> g.V().as('person').pixy(pt, 'sisterInLaw($, &sil)').select(['person', 'sil'], {it.name}, {it.name})
+???
+```
+
 ## Nots and the living
 
 Pixy supports not() relations on top of other relationship. We will now define some rules using nots:
@@ -513,7 +522,7 @@ We looked at cuts in the previous section. Cuts are PROLOG directives, represent
 
 ## Survivors
 
-The power of the Kennedy family is only matched by the tragedies faced by some of its notable members. In this section, we will develop a query that looks for the survivors of person who lost his/her life. The definition of a survivor is someone who is a son/daughter, son-in-law/daughter-in-law, or grandchild who was living at the time of death. Although the definition seems complex, we can break it down into smaller PROLOG rules. 
+The power of the Kennedy family is only matched by the tragedies faced by some of its notable members. In this section, we will develop a query that looks for the survivors of person who lost his/her life. The definition of a survivor is someone who is a son/daughter or son-in-law/daughter-in-law, or grandchild who was living at the time of death. Although the definition seems complex, we can break it down into smaller PROLOG rules. 
 
 ```groovy
 gremlin> pt = pt.extend(''' \
@@ -528,43 +537,26 @@ Here we define a relation livingAsOf/2 which takes a Person and a Year and check
 Let's test this query by finding out which Kennedys were living as of 1950. 
 
 ```groovy
-gremlin> g.V().as('p').pixy(pt, 'livingAsOf($, ?)', 1950).select(['p'], {it.name + ', born ' + it.born + (it.died ? ', died ' + it.died : '') })
-==>[p:Edwin Arthur Schlossberg, born 1945]
-==>[p:Robert Francis Kennedy, Sr., born 1925, died 1968]
-==>[p:Jean Ann Kennedy, born 1928]
-==>[p:Eunice Mary Kennedy, born 1921, died 2009]
-==>[p:Henry Wiggin Bennett, Jr., born 1895, died 1981]
-==>[p:Ann Brannack, born 1892, died 1955]
-==>[p:Jacqueline Lee Bouvier, born 1929, died 1994]
-==>[p:Virginia Joan Bennet, born 1900, died 1975]
-==>[p:Ethel Skakel Kennedy, born 1928]
-==>[p:George Skakel, born 1892, died 1955]
-==>[p:Mary Cavendish, born 1895, died 1988]
-==>[p:Patricia Helen Kennedy, born 1924, died 2006]
-==>[p:John Vernou Bouvier III, born 1891, died 1957]
-==>[p:Sydney Turing Barlow Lawford, born 1865, died 1953]
-==>[p:Joseph Patrick Kennedy, Sr., born 1888, died 1969]
-==>[p:Edward William Spencer Cavendish, born 1895, died 1950]
-==>[p:Virginia Joan Kennedy, born 1936]
-==>[p:Stephen Edward Smith Sr., born 1927, died 1990]
-==>[p:Peter Sydney Ernest Lawford, born 1923, died 1984]
-==>[p:Rose Elizabeth Fitzgerald, born 1890, died 1995]
-==>[p:Rose Marie Kennedy, born 1918, died 2005]
-==>[p:Robert Sargent Shriver, Jr., born 1915, died 2011]
-==>[p:Edward Moore Kennedy, Sr., born 1932, died 2009]
-==>[p:May Sommerville Bunny, born 1883, died 1972]
-==>[p:Hilda Shriver, born 1883, died 1977]
-==>[p:Arnold Schwarzenegger, born 1947]
-==>[p:Janet Lee Bouvier, born 1907, died 1989]
-==>[p:John Fitzgerald Kennedy, Sr., born 1917, died 1963]
+gremlin> g.V().as('p').pixy(pt, 'livingAsOf($, ?)', 1950).select(['p'], {it.name + ', born ' + it.born + (it.died ? ', died ' + it.died : '') }).order()
+???
 ```
 
-This is the first query that we have executed with more than one vertex in its input. However, it should be noted that any of the Pixy queries in prior sections can be executed on any number of input vertices. If you mark the input using an 'as' step, you can run a 'select' to pick the input and the output of each query. 
-
-For example, here is a query that shows all sisterInLaw relationships in the database. 
+So far it looks good. Now, we can define a survivor as follows:
 
 ```groovy
-gremlin> g.V().as('person').pixy(pt, 'sisterInLaw($, &sil)').select(['person', 'sil'], {it.name}, {it.name})
+gremlin> pt = pt.extend(''' \
+      survivor(Person, Survivor) :- property(Person, 'died', Year), survivorSub(Person, Survivor), livingAsOf(Survivor, Year). \
+      survivorSub(Person, Survivor) :- spouse(Person, Survivor). \
+      survivorSub(Person, Survivor) :- parent(Survivor, Person). \
+      survivorSub(Person, Survivor) :- parent(Child, Person), spouse(Child, Survivor). \
+      survivorSub(Person, Survivor) :- grandparent(Survivor, Person). \
+    ''')
+```
+
+The survivor rule relies on a sub-rule called survivorSub which selects spouses, children, children-in-law and grandchildren. The main survivor rule says that the matching members must be living as of the year of death. Now, if we try this on JFK Sr, we will see:
+
+```groovy
+gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'survivor($, &)').name.order()
 ???
 ```
 
