@@ -8,10 +8,10 @@ Please report your feedback, comments and suggestions to pixy (at) lambdazen.com
 
 ## Deep dive
 
-- [Features](https://github.com/lambdazen/pixy/wiki#features)
+- [Features](https://github.com/lambdazen/pixy/wiki/Features)
   - [Advantages over pure Gremlin](https://github.com/lambdazen/pixy/wiki/Advantages-over-pure-Gremlin)
   - [Advantages over Cypher (the Neo4J query language)](https://github.com/lambdazen/pixy/wiki/Advantages-over-Cypher)
-- [Getting Pixy](https://github.com/lambdazen/pixy/wiki#getting-pixy)
+- [Getting Pixy](https://github.com/lambdazen/pixy/wiki/Getting-Pixy)
 - Learning Pixy
   - [Pixy Tutorial](https://github.com/lambdazen/pixy/wiki/Pixy-Tutorial): This is a good starting point for Gremlin users. 
   - [Pixy for Cypher users](https://github.com/lambdazen/pixy/wiki/Pixy-for-Cypher-users): This is a good starting point for Cypher users. However, it is recommended that you go through the Pixy tutorial after learning Gremlin to properly leverage the domain modeling capabilities in Pixy. 
