@@ -18,7 +18,7 @@ Add a step called 'pixy' to the GremlinGroovyPipeline while loading your applica
 GremlinGroovyPipeline.class.metaClass.pixy { PixyTheory pt, String query, Object... args -> pt.makePipe(query, args).pixyStep(delegate) }
 ```
 
-This could me moved to a Gremlin.use(...) or Pixy.load() method in the future. 
+This could be moved to a Gremlin.use(...) or Pixy.load() method in the future. 
 
 You can create a PixyTheory object using the String constructor or extend method. You can add Pixy-generated steps using the new pixy method. Here is some sample code:
 
