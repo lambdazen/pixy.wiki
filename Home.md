@@ -19,3 +19,11 @@ Please report your feedback, comments and suggestions to pixy (at) lambdazen.com
 - References
   - [Predefined relationships in Pixy](https://github.com/lambdazen/pixy/wiki/Predefined-relationships-in-Pixy): This is a reference page listing all the predefined relationships that translate to Gremlin steps. 
   - [Custom pipes](https://github.com/lambdazen/pixy/wiki/Custom-pipes): This is a referefence page listing the various custom pipes in Pixy. 
+
+### What's with the name
+
+> Pixy. A fairylike or elfin creature, especially one that is mischievous; a playful sprite.  
+>   
+> Synonym for Gremlin
+>
+> Acronym for "Patterns in X Y"
