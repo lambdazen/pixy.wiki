@@ -12,4 +12,6 @@ The project artifacts are hosted in the Sonatype OSS Maven Repository at https:/
 
 ## Binary downloads
 
-Coming soon...
+- Pixy and dependent jars, excluding the Tinkerpop stack
+- [Pixy, Bitsy and dependent jars](https://docs.google.com/uc?authuser=0&id=0B8937eiiP2zwUXlrOEx3S2ZERFU&export=download) for Gremlin environment (for use in the [Pixy tutorial])
+
