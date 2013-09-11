@@ -52,7 +52,7 @@ gremlin> GremlinGroovyPipeline.class.metaClass.pixy { PixyTheory pt, String quer
 
 The above code adds a new step called 'pixy' to the standard Gremlin pipeline. This is the only point of integration between Pixy and Gremlin. In the future, this will be made simpler using the new Gremlin.use() feature. 
 
-At this point, we can start writing rules and queries. The reader will find it easier to follow the tutorial if he/she understands Gremlin and a bit of PROLOG. Advanced PROLOG features such as recursion and list comprehension aren't supported in Pixy -- so it might be easier to start with this tutorial and refer to PROLOG documentation when you have questions. The idea behind Pixy is to support a subset of PROLOG, while faithfully followings its syntax and semantics for that subset of features. Pixy uses Igor Maznitza's excellent [Java Prolog Parser](http://code.google.com/p/java-prolog-parser/) to parse its rules. 
+At this point, we can start writing rules and queries. The reader will find it easier to follow the tutorial if he/she understands Gremlin and a bit of PROLOG. Advanced PROLOG features such as recursion and list comprehension aren't supported in Pixy -- so it might be easier to start with this tutorial and refer to PROLOG documentation when you have questions. The idea behind Pixy is to support a subset of PROLOG, while faithfully following its syntax and semantics for that subset of features. Pixy uses Igor Maznitza's excellent [Java Prolog Parser](http://code.google.com/p/java-prolog-parser/) to parse its rules. 
 
 ## Hello father, hello child
 
@@ -269,7 +269,7 @@ gremlin> g.V('name', 'John Fitzgerald Kennedy, Jr.').pixy(pt, 'grandparent($, &p
 ==>[p:Jacqueline Lee Bouvier, gp:Janet Lee Bouvier]
 ```
 
-The query now reports both the parent and grandparent while looking up the grandparent of JFK Jr. The select and the closures provided to the select do the job of emitting rows with columns 'p' and 'gp'. 
+The query now reports both the parent and grandparent while looking up the grandparent of JFK Jr. The select, and the closures provided to the select do the job of emitting rows with columns 'p' and 'gp'. 
 
 Now, we can run the same query this time using JFK Sr. as the Parent, and look for matches for Child and GrandParent. Here's the query and its results:
 
