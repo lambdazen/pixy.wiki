@@ -2,7 +2,7 @@ If you are using Maven, you can add the following dependency to your project:
 
 ```
 <dependency>
-  <groupId>com.lambdazen.bitsy</groupId>
+  <groupId>com.lambdazen.pixy</groupId>
   <artifactId>pixy</artifactId>
   <version>1.0-SNAPSHOT</version>
 </dependency>
