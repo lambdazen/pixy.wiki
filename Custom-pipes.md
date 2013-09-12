@@ -6,7 +6,7 @@ The custom pipes perform functions that are typically performed by the Prolog ru
 
 All classes mentioned in this section can be found in the com.lambdazen.pixy.gremlin package. 
 
-1. [CoalescePipe](https://github.com/lambdazen/pixy/blob/master/src/main/java/com/lambdazen/pixy/gremlin/Coalesce.java): This pipe takes one or more steps and a list of AsPipe objects to look up the first non-null object emitted by the named steps. To directly create this pipe you can use GremlinPipelineExt.coalesce(). The coalesce step is different from the back step in that it can access any 'as' step that occurs prior it, including steps in parent pipelines. 
+1. [CoalescePipe](https://github.com/lambdazen/pixy/blob/master/src/main/java/com/lambdazen/pixy/gremlin/Coalesce.java): This pipe takes one or more steps and a list of AsPipe objects to look up the first non-null object emitted by the named steps. To directly create this pipe you can use [GremlinPipelineExt](https://github.com/lambdazen/pixy/blob/master/src/main/java/com/lambdazen/pixy/gremlin/GremlinPipelineExt.java).coalesce(). The coalesce step is different from the back step in that it can access any 'as' step that occurs prior it, including steps in parent pipelines. 
 
 1. [PixyCutPipe](https://github.com/lambdazen/pixy/blob/master/src/main/java/com/lambdazen/pixy/gremlin/PixyCutPipe.java): This pipe acts like a RangeFilterPipe corresponding to [0..0]. It also keeps track of whether/not an object was emitted and exposes a wasCut() method. Use GremlinPipelineExt.pixyCut() to directly add this pipe to a pipeline. 
 
