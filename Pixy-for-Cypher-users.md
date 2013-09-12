@@ -383,7 +383,7 @@ The overall approach to translate Cypher queries to Gremlin/Pixy can be summariz
 - Write the START clause as g.V(...)
 - Do simple MATCH-es using in/out/both steps and complex matches using Pixy queries and rules
 - Perform WHERE checks either inside Pixy's rules or in Gremlin's filter closures
-- Access properties and labels using Gremlin's key steps (such as it.name) and transform closures
+- Access properties and labels using Gremlin's key steps (such as it.name), closures, or Pixy's property relationships
 - Use select() to capture the RETURN values
 - Use order() to handle ORDER BY
 - Use sideEffect() and groupCount() to perform counts, sums, totals, etc
