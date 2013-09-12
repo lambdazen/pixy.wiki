@@ -172,7 +172,7 @@ g.V('id', 3).as('a').pixy(pt, 'knows_in_three($, &)').filter({it.id in [2, 4]}).
 
 The MATCH clause is first set up in the Pixy rule knows_in_three. Here the outLoop relation ensures that there is a path of length less than or equal to 3 from A to B, given any A and B. 
 
-The Gremlin expression then loads node 3, marks it as 'a', and passes it through Pixy to find matches for the second parameter (marked using &) based on the value of the input (marked using $). The output is then filtered by the ID for 2 and 4. This logic can also be moved into Pixy. Finally, the output is marked as 'x' and both 'a' and 'x' are selected as per the RETURN clause. 
+The Gremlin expression then loads node 3, marks it as 'a', and passes it through Pixy to find matches for the second parameter (marked using &) based on the value of the input (marked using $). The output is then filtered by the ID for 2 and 4. Finally, the output is marked as 'x' and both 'a' and 'x' are selected as per the RETURN clause. 
 
 ### Optional match
 
@@ -297,7 +297,7 @@ g.V('id', 1).as('a').pixy(pt, 'fof($, &)').groupCount(fofMap).sideEffect({total+
 
 The groupCount() step creates a map of available friend-of-friends and the number of paths to that person. The sideEffect() step does a dumb increment on each hit. 
 
-The grouping, ordering and counting steps are procedural by nature. These are better fits for Gremlin than Pixy. Furthermore, Gremlin's step abstraction lets you do any number of groupCounts, like say maintaining the number of friend_of_friends per friend in a map. This is possible in Cypher as well, but requires multiple queries. 
+The grouping, ordering and counting steps are procedural by nature. These are better fits for Gremlin than Pixy. Furthermore, Gremlin's step abstraction lets you do any number of groupCounts, like maintaining the number of friend_of_friends per friend in a map (fofMap). This is possible in Cypher as well, but requires multiple queries. 
 
 ## Number of outgoing edges
 
