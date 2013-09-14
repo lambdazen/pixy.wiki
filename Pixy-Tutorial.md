@@ -167,7 +167,7 @@ gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'parent($, &)').na
 How does that query look?
 
 ```groovy
-gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'parent($, &)').name()
+gremlin> g.V('name', 'John Fitzgerald Kennedy, Sr.').pixy(pt, 'parent($, &)').toString()
 ==>[GremlinStartPipe, GraphQueryPipe(has,vertex), IdentityPipe, 
     PixySplitMergePipe([[IdentityPipe, AsPipe(__pixy_output_1,VertexQueryPipe(out,[father],vertex))],
       [IdentityPipe, AsPipe(__pixy_output_7,VertexQueryPipe(out,[mother],vertex))]]),
