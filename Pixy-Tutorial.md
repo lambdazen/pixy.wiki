@@ -8,11 +8,16 @@ For example, the vertex with the name "John Fitzgerald Kennedy, Sr." will have
 ## Getting started with the Gremlin shell
 
 - Install gremlin-groovy-2.4.0 from the [Gremlin downloads page](https://github.com/tinkerpop/gremlin/wiki/Downloads)
-- Explode the contents of [this zip file](https://docs.google.com/uc?authuser=0&id=0B8937eiiP2zwUXlrOEx3S2ZERFU&export=download) to the lib/ folder in your Gremlin installation. 
 - (Optional) Move/rename/remove the JARs with SLF4J bindings, viz. slf4j-log4j12-1.7.2.jar, logback-classic-0.9.30.jar, logback-core-0.9.30.jar. This step is to prevent DEBUG messages from being printed on the Gremlin shell.
 - Explode the contents of [this zip file](https://docs.google.com/uc?authuser=0&id=0B8937eiiP2zwcmwxaHVOY0IyTUU&export=download) to a folder such as C:/temp.
-
-Now you should be able to start gremlin.bat or gremlin.sh from gremlin-groovy-2.4.0/bin. 
+- You can use either method to setup Pixy and Bitsy (for demo database):
+  * (Copy JARs) Explode the contents of [this zip file](https://docs.google.com/uc?authuser=0&id=0B8937eiiP2zwUXlrOEx3S2ZERFU&export=download) to the lib/ folder in your Gremlin installation. 
+  * (Import using Grape) Run these commands in the shell (gremlin.bat or gremlin.sh from gremlin-groovy-2.4.0/bin): 
+```groovy
+Grape.addResolver([name: 'sonatype-snapshots', root: 'https://oss.sonatype.org/content/repositories/snapshots', m2Compatible: 'true'])
+Grape.grab([group:'com.lambdazen.bitsy', module:'bitsy', version:'1.2-SNAPSHOT'])
+Grape.grab([group:'com.lambdazen.pixy',module:'pixy',version:'1.0-SNAPSHOT'])
+```
 
 ## Setting up the environment
 
