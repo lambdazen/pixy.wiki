@@ -2,7 +2,7 @@ The combination of Pixy and Gremlin offers the following advantages over Cypher:
 
 - **Avoids vendor lock-in:** Pixy works on over a dozen graph databases that are compatible with Blueprints, including Neo4j. An application developed with Gremlin and Pixy can be easily ported to other graph databases such as Titan, OrientDB, DEX, InfiniteGraph and (of course) Bitsy. The same isn't possible with applications built with Cypher. 
 
-- **Supports domain models:** The domain model in Pixy is similar to views in SQL. Cypher which is modeled after SQL doesn't currently support the "view" concept. 
+- **Supports domain models:** The domain model in Pixy is similar to views in SQL. Cypher which is modeled after SQL doesn't currently support the "view" concept. The [Pixy Tutorial](https://github.com/lambdazen/pixy/wiki/Pixy-Tutorial) shows how a domain model can be developed for a graph. 
 
 - **Simpler scripts:** Since the domain model can have rules that depend on other rules, a complex query will be much simpler with Pixy+Gremlin than with Cypher. 
 
