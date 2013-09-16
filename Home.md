@@ -11,6 +11,7 @@ Please report your feedback, comments and suggestions to pixy (at) lambdazen.com
 - [Features](https://github.com/lambdazen/pixy/wiki/Features)
   - [Advantages over pure Gremlin](https://github.com/lambdazen/pixy/wiki/Advantages-over-pure-Gremlin)
   - [Advantages over Cypher (the Neo4J query language)](https://github.com/lambdazen/pixy/wiki/Advantages-over-Cypher)
+  - [3 Myths about graph query languages Busted by Pixy](http://www.slideshare.net/lambdazen/3-myths): A  presentation on Slideshare
 - [Getting Pixy](https://github.com/lambdazen/pixy/wiki/Getting-Pixy)
 - Learning Pixy
   - [Pixy Tutorial](https://github.com/lambdazen/pixy/wiki/Pixy-Tutorial): This is a good starting point for Gremlin users. 
