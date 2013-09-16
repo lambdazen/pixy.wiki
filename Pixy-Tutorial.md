@@ -258,7 +258,8 @@ So far, we have only seen queries that produce one output in '&'. With Pixy, it 
 Here is an example of a grandparent/3 relationship that maps the child to the parent to the grandparent. 
 
 ```groovy
-gremlin> pt = pt.extend('grandparent(Child, Parent, GrandParent) :- parent(Child, Parent), parent(Parent, GrandParent).')
+gremlin> pt = pt.extend('grandparent(Child, Parent, GrandParent) :- \
+                             parent(Child, Parent), parent(Parent, GrandParent).')
 ```
 
 You can use the same relation name, i.e., grandparent, because the arity is different from grandfather/2. 
