@@ -19,7 +19,6 @@ Please report your feedback, comments and suggestions to pixy (at) lambdazen.com
 - [Integrating Pixy](https://github.com/lambdazen/pixy/wiki/Integrating-Pixy)
 - References
   - [Predefined relationships in Pixy](https://github.com/lambdazen/pixy/wiki/Predefined-relationships-in-Pixy): This is a reference page listing all the predefined relationships that translate to Gremlin steps. 
-  - [Custom traversals](https://github.com/lambdazen/pixy/wiki/Custom-traversals): This is a reference page listing the various custom traversals in Pixy. 
 
 ### What's with the name
 
