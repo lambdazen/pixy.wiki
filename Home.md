@@ -17,7 +17,6 @@ Please report your feedback, comments and suggestions to pixy (at) lambdazen.com
   - [Pixy Tutorial](https://github.com/lambdazen/pixy/wiki/Pixy-Tutorial): This is a good starting point for Gremlin users. 
   - [Pixy for Cypher users](https://github.com/lambdazen/pixy/wiki/Pixy-for-Cypher-users): This is a good starting point for Cypher users. However, it is recommended that you go through the Pixy tutorial after learning Gremlin to properly leverage the domain modeling capabilities in Pixy. 
 - [Integrating Pixy](https://github.com/lambdazen/pixy/wiki/Integrating-Pixy)
-- [Blog on Pixy and first-order logic](http://lambdazen.blogspot.com/2014/04/pixy-first-order-logic-with-graph.html)
 - References
   - [Predefined relationships in Pixy](https://github.com/lambdazen/pixy/wiki/Predefined-relationships-in-Pixy): This is a reference page listing all the predefined relationships that translate to Gremlin steps. 
   - [Custom traversals](https://github.com/lambdazen/pixy/wiki/Custom-traversals): This is a reference page listing the various custom traversals in Pixy. 
